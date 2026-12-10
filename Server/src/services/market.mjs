@@ -7,6 +7,7 @@ import {saveVaults} from './state.mjs';
 import {requireValue} from './errors.mjs';
 export async function marketCommand(c,id,kind,b,key,now){
  if(kind==='sell'){
+  requireValue(!b.skin||b.skin==='classic','Скины удалены из игры');
   const [v]=await lockVaults(c,[id]),t=b.symbol,skin=b.skin&&b.skin!=='classic'?skinsFor(t).find(s=>s.id===b.skin):null;
   requireValue(Object.hasOwn(PRICES,t),'Неизвестный символ');requireValue(!b.skin||b.skin==='classic'||skin,'Скин не найден');
   const price=parseMoney(b.price)+(skin?skin.price*90:0),quantity=b.quantity??1;

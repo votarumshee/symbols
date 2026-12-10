@@ -10,7 +10,7 @@ import {createPool,transaction,one} from '../src/repositories/db.mjs';
 import {migrate} from '../scripts/migrate.mjs';
 import {seed} from '../scripts/seed.mjs';
 import {buildApp} from '../src/app.mjs';
-import {register,authenticate,hash,recover} from '../src/services/accounts.mjs';
+import {register,registerInTransaction,authenticate,hash,recover} from '../src/services/accounts.mjs';
 import {command} from '../src/services/commands.mjs';
 import {snapshot,changes} from '../src/services/sync.mjs';
 import {step,maintain} from '../src/jobs/scheduler.mjs';
@@ -26,10 +26,37 @@ test('PostgreSQL integration', {skip:!url,timeout:120000},async t=>{
  const run=(u,k,b={},key=randomUUID(),now)=>command(pool,u,k,b,key,now);
  const fund=async(u,cents=1000000,inventory={sword:5,circle:5})=>{const v=await one(pool,'SELECT data FROM vaults WHERE profile_id=$1',[u.id]);Object.assign(v.data.inventory,inventory);v.data.balanceCents=cents;v.data.balance=cents/100;v.data.tutorialDone=true;await pool.query('UPDATE vaults SET data=$2,balance_cents=$3 WHERE profile_id=$1',[u.id,v.data,cents]);};
  try{
-  await t.test('empty schema, repeat migrations/seed, rollback',async()=>{assert.equal((await migrate(dbUrl.href)).length,5);assert.equal((await migrate(dbUrl.href)).length,0);await seed(pool);await seed(pool);assert.equal((await one(pool,'SELECT count(*) n FROM game_content')).n,'676');assert.equal((await one(pool,'SELECT count(*) n FROM game_content_links')).n,'456');await assert.rejects(transaction(pool,async c=>{await c.query("INSERT INTO profiles(id,nick) VALUES('rollback','Тест')");throw Error('fault');}));assert.equal(await one(pool,"SELECT 1 FROM profiles WHERE id='rollback'"),null);});
+  await t.test('empty schema, repeat migrations/seed, rollback',async()=>{assert.equal((await migrate(dbUrl.href)).length,6);assert.equal((await migrate(dbUrl.href)).length,0);await seed(pool);await seed(pool);assert.equal((await one(pool,'SELECT count(*) n FROM game_content')).n,'676');assert.equal((await one(pool,'SELECT count(*) n FROM game_content_links')).n,'456');await assert.rejects(transaction(pool,async c=>{await c.query("INSERT INTO profiles(id,nick) VALUES('rollback','Тест')");throw Error('fault');}));assert.equal(await one(pool,"SELECT 1 FROM profiles WHERE id='rollback'"),null);});
   await t.test('failed migration leaves neither table nor journal receipt',async()=>{
    const dir=fs.mkdtempSync(path.join(os.tmpdir(),'symbols-migration-'));fs.writeFileSync(path.join(dir,'0001_bad.cjs'),"exports.up=pgm=>pgm.sql('CREATE TABLE must_rollback(id int); SELECT 1/0;');");
    try{await assert.rejects(runner({databaseUrl:dbUrl.href,dir,direction:'up',migrationsTable:'failed_test_migrations',singleTransaction:true,log:()=>{},logger:{info(){},warn(){},error(){}}}));assert.equal((await one(pool,"SELECT to_regclass('must_rollback') name")).name,null);}finally{fs.rmSync(dir,{recursive:true});}
+  });
+  await t.test('community migration preserves progress and returns retired skin escrow once',async()=>{
+   await runner({databaseUrl:dbUrl.href,dir:path.resolve('migrations'),direction:'down',count:1,migrationsTable:'schema_migrations',singleTransaction:true,log:()=>{}});
+   const owner=await user('LegacySkinOwner');await fund(owner,12345,{teleport:4});
+   await pool.query("INSERT INTO listings(id,seller,symbol,skin,price_cents,status,created) VALUES('legacy-skin',$1,'teleport','neon',500,'open',now())",[owner.id]);
+   await migrate(dbUrl.href);
+   const v=await one(pool,'SELECT data,cursor,event_floor FROM vaults WHERE profile_id=$1',[owner.id]);
+   assert.equal(v.data.inventory.teleport,5);assert.equal(v.data.balanceCents,12345);assert(v.data.ownedSkins.teleport.includes('neon'));assert.equal(v.cursor,v.event_floor);
+   assert.equal((await one(pool,"SELECT status FROM listings WHERE id='legacy-skin'")).status,'cancelled');
+   assert.match((await one(pool,'SELECT public_id FROM player_directory WHERE profile_id=$1',[owner.id])).public_id,/^[1-9][0-9]{8}$/);
+   await migrate(dbUrl.href);assert.equal((await one(pool,'SELECT data FROM vaults WHERE profile_id=$1',[owner.id])).data.inventory.teleport,5);
+  });
+  await t.test('deployed runtime grants support ID trigger and social identity sequences',async()=>{
+   const role='community_runtime_'+randomUUID().replaceAll('-','');await pool.query('CREATE ROLE '+role+' NOSUPERUSER NOCREATEDB NOCREATEROLE');
+   try{
+    const source=fs.readFileSync(path.resolve('scripts/grants.mjs'),'utf8'),sql=source.slice(source.indexOf('`')+1,source.lastIndexOf('`')).replaceAll('symbols_app',role);
+    await pool.query(sql);
+    await transaction(pool,async c=>{
+     await c.query('SET LOCAL ROLE '+role);
+     const a=await registerInTransaction(c,'RuntimeAlice'),b=await registerInTransaction(c,'RuntimeBoris');
+     assert.equal((await one(c,'SELECT count(*) n FROM player_directory WHERE profile_id=ANY($1::text[])',[[a.id,b.id]])).n,'2');
+     const row=await one(c,"INSERT INTO friend_messages(sender,recipient,body) VALUES($1,$2,'runtime proof') RETURNING id",[a.id,b.id]);assert(row.id);
+     await c.query("INSERT INTO friendships(sender,recipient,status) VALUES($1,$2,'accepted')",[a.id,b.id]);
+     await c.query("INSERT INTO email_accounts(email,profile_id) VALUES('runtime@example.test',$1)",[a.id]);
+     assert.equal((await one(c,'SELECT count(*) n FROM match_reactions')).n,'0');
+    });
+   }finally{await pool.query('DROP OWNED BY '+role);await pool.query('DROP ROLE '+role);}
   });
   app=await buildApp(cfg,{pool});await app.listen({host:'127.0.0.1',port:0});
   await t.test('HTTP contract rejects fabricated progress, ETag, no v2/sync',async()=>{
@@ -75,7 +102,7 @@ test('PostgreSQL integration', {skip:!url,timeout:120000},async t=>{
    for(const mode of ['play','trial','local','room']){const u=await user('Режим '+mode);const r=await run(u,'start',{mode,small:false});let s=await snapshot(pool,u.id);assert.deepEqual(s.match.size,[28,20]);if(mode==='play')assert.equal(s.match.tutorial,true);if(mode==='local')assert.deepEqual(s.match.seats,[0,1]);if(mode==='room'){assert.equal(s.match.deadline,null);const b=await user('Гость комнаты');await run(b,'start',{mode:'room',code:s.match.code});s=await snapshot(pool,u.id);assert.equal(s.match.status,'setup');}await run(u,'leave',{matchId:r.matchId,revision:s.match.revision});}
   });
   await t.test('cosmetics, cases, upgrade, forbidden promo, repeated case open',async()=>{
-   const a=await user('Покупки');await fund(a);await run(a,'upgrade',{symbol:'king',level:0});await run(a,'buy-skin',{symbol:'sword',skin:'frost'});await run(a,'buy-avatar',{avatar:'firec'});await run(a,'buy-case',{case:'guard'});const key=randomUUID(),r=await run(a,'open-case',{case:'guard'},key);assert.deepEqual(await run(a,'open-case',{case:'guard'},key),r);const s=await snapshot(pool,a.id);assert.equal(s.profile.upgrades.king,1);assert.equal(s.profile.avatar,'firec');assert.equal(s.profile.cases.guard,0);await assert.rejects(run(a,'promo',{code:'BOSS4229'}));
+   const a=await user('Покупки');await fund(a);await run(a,'upgrade',{symbol:'king',level:0});await assert.rejects(run(a,'buy-skin',{symbol:'sword',skin:'frost'}));await run(a,'buy-avatar',{avatar:'firec'});await run(a,'buy-case',{case:'guard'});const key=randomUUID(),r=await run(a,'open-case',{case:'guard'},key);assert.deepEqual(await run(a,'open-case',{case:'guard'},key),r);const s=await snapshot(pool,a.id);assert.equal(s.profile.upgrades.king,1);assert.equal(s.profile.avatar,'firec');assert.equal(s.profile.cases.guard,0);await assert.rejects(run(a,'promo',{code:'BOSS4229'}));
   });
   await t.test('websocket replays cursor gap and closes on revocation; expired cursor resync',async()=>{
    const a=await user('События'),s=await snapshot(pool,a.id);await run(a,'nickname',{nick:'Новое имя'});const addr=app.server.address();

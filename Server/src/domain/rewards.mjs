@@ -3,7 +3,7 @@ import {addMoney} from './money.mjs';
 import {trialResult,levelInfo} from './progression.mjs';
 import {syncEntitlements} from './entitlements.mjs';
 
-export function member(v){return {id:v.profile_id,nick:v.d.nick,avatar:v.d.avatar??'lion',frame:activeFrame(v.d),level:levelInfo(v.d.xp).level,rank:v.d.rank,skins:v.d.skins??{},upgrades:v.d.upgrades??{},inventory:{...v.d.inventory},bot:false};}
+export function member(v){return {id:v.profile_id,publicId:v.public_id,nick:v.d.nick,avatar:v.d.avatar??'lion',frame:activeFrame(v.d),level:levelInfo(v.d.xp).level,rank:v.d.rank,skins:{},upgrades:v.d.upgrades??{},inventory:{...v.d.inventory},bot:false};}
 
 export function roundRubies(won,damage,blocks,roll=Math.random){
  if(won&&damage===0&&blocks>=3)return 5;

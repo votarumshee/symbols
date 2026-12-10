@@ -1,3 +1,5 @@
+import {communityRoutes} from './community-routes.mjs';
+import {emailRequestSchema,emailVerifySchema} from '../services/email-auth.mjs';
 import {leaderboard} from '../services/leaderboard.mjs';
 import {randomBytes} from 'node:crypto';
 import {one,transaction} from '../repositories/db.mjs';
@@ -18,7 +20,7 @@ const unauthorized=()=>new ApiError(401,'UNAUTHORIZED','Сессия недос�
 
 // Browser credentials never cross into JavaScript. Only hashes of native sessions
 // are referenced by the opaque browser session; native Bearer routes stay separate.
-export async function browserRoutes(app,{pool,cfg,hub}){
+export async function browserRoutes(app,{pool,cfg,hub,emailAuth}){
  app.addHook('onRequest',async(req,reply)=>{
   reply.header('Cache-Control','no-store');
   if(!cfg.webOrigin)throw new ApiError(503,'WEB_DISABLED','Браузерный вход не настроен');
@@ -39,12 +41,14 @@ export async function browserRoutes(app,{pool,cfg,hub}){
  async function attach(req,reply,kind,value){
   let secret;
   const result=await transaction(pool,async c=>{
+   const emailSession=kind==='email'?await emailAuth.verify(c,value,'login'):null;
+   if(kind==='email'&&!emailSession)return null;
    const id=cookie(req);let b=id?await one(c,'SELECT * FROM browser_sessions WHERE id_hash=$1 AND expires>now() FOR UPDATE',[id]):null;
    if(!b){secret=randomBytes(32).toString('hex');b={id_hash:hash(secret)};}
    if(secret)await c.query("INSERT INTO browser_sessions(id_hash,expires) VALUES($1,now()+interval '30 days')",[b.id_hash]);
    // Registration/recovery and attachment form one transaction: a full browser
    // account list must not orphan a new profile or revoke an existing session.
-   const session=await(kind==='register'?registerInTransaction(c,value):recoverInTransaction(c,value));
+   const session=kind==='email'?emailSession:await(kind==='register'?registerInTransaction(c,value):recoverInTransaction(c,value));
    await c.query(`DELETE FROM browser_accounts a USING account_sessions s WHERE a.browser_id=$1 AND a.token_hash=s.token_hash AND (s.revoked IS NOT NULL OR s.expires<=now())`,[b.id_hash]);
    const count=await one(c,'SELECT count(*) n FROM browser_accounts WHERE browser_id=$1 AND profile_id<>$2',[b.id_hash,session.id]);
    if(Number(count.n)>=8)throw new ApiError(409,'ACCOUNT_LIMIT','Можно сохранить до восьми аккаунтов. Сначала выйди из одного.');
@@ -52,6 +56,7 @@ export async function browserRoutes(app,{pool,cfg,hub}){
    await c.query('UPDATE browser_sessions SET active_profile=$2 WHERE id_hash=$1',[b.id_hash,session.id]);
    return {id:session.id,expiresIn:session.expiresIn};
   });
+  if(!result)throw new ApiError(400,'INVALID_EMAIL_CODE','Неверный или истёкший код');
   if(secret)setCookie(reply,secret);
   return result;
  }
@@ -70,6 +75,15 @@ export async function browserRoutes(app,{pool,cfg,hub}){
  app.post('/account/new',{schema:{body:object({})}},async req=>{const b=await browser(req);if(b)await pool.query('UPDATE browser_sessions SET active_profile=NULL WHERE id_hash=$1',[b.id_hash]);return {activeId:null};});
  app.post('/account/register',{schema:{body:registerSchema}},async(req,reply)=>{await limit(pool,'register:'+req.ip,10,900);return reply.code(201).send(await attach(req,reply,'register',req.body.nick));});
  app.post('/account/recover',{schema:{body:recoverSchema}},async(req,reply)=>{await limit(pool,'recover:'+req.ip,5,900);return attach(req,reply,'recover',req.body.code);});
+ communityRoutes(app,'',pool,auth);
+ app.get('/account/email/status',async()=>({available:emailAuth.ready}));
+ app.post('/account/email/request',{schema:{body:emailRequestSchema}},async req=>{await limit(pool,'mail-ip:'+req.ip,10,900);return emailAuth.request(req.body.email,'login');});
+ app.post('/account/email/verify',{schema:{body:emailVerifySchema}},async(req,reply)=>{await limit(pool,'mail-verify:'+req.ip,30,900);return attach(req,reply,'email',req.body);});
+ app.post('/account/email/bind/request',{preHandler:auth,schema:{body:emailRequestSchema}},req=>emailAuth.request(req.body.email,'bind',req.user.profile_id));
+ app.post('/account/email/bind/verify',{preHandler:auth,schema:{body:emailVerifySchema}},async req=>{
+  const result=await transaction(pool,async c=>{await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',['command:'+req.user.profile_id]);const valid=await one(c,'SELECT 1 FROM account_sessions WHERE token_hash=$1 AND revoked IS NULL AND expires>now()',[req.user.token_hash]);if(!valid)throw unauthorized();return emailAuth.verify(c,req.body,'bind',req.user.profile_id);});
+  if(!result)throw new ApiError(400,'INVALID_EMAIL_CODE','Неверный или истёкший код');return result;
+ });
  app.get('/bootstrap',{preHandler:auth},req=>snapshot(pool,req.user.profile_id));
  app.get('/leaderboard',{preHandler:auth},req=>leaderboard(pool,req.user.profile_id));
  app.get('/moderation',{preHandler:auth},req=>moderation(pool,req.user.profile_id));

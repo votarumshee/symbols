@@ -4,6 +4,8 @@ import {requireValue} from './errors.mjs';
 import {walletTotal} from '../domain/money.mjs';
 export function dueAt(s){if(s.status==='waiting')return s.deadline==null?null:new Date(s.deadline);if(['setup','play'].includes(s.status))return new Date(s.turnAt+(s.players[s.actor].bot?450:90001));return null;}
 export async function saveArena(c,s,previous){
+ for(const p of s.players)if(!p.bot&&!p.publicId)p.publicId=(await one(c,'SELECT public_id FROM player_directory WHERE profile_id=$1',[p.id]))?.public_id;
+
  const r=await one(c,`INSERT INTO arenas(id,mode,status,data,revision,updated,due_at,code,size)
  VALUES($1,$2,$3,$4,0,now(),$5,$6,$7) ON CONFLICT(id) DO UPDATE SET
  status=excluded.status,data=excluded.data,revision=arenas.revision+1,updated=now(),due_at=excluded.due_at RETURNING revision`,[s.id,s.mode,s.status,s,dueAt(s),s.code,s.size.join('x')]);
@@ -15,6 +17,7 @@ export async function saveVaults(c,vs,game,commandId,now){
   requireValue(Number.isSafeInteger(v.d.balanceCents)&&v.d.balanceCents>=0,'Недопустимый баланс');
   walletTotal(v.d);
   requireValue(Object.values(v.d.inventory).every(n=>Number.isSafeInteger(n)&&n>=0),'Недопустимый инвентарь');
+  if(game?.s.awarded){const r=game.s.results?.[v.profile_id];if(r)await c.query('INSERT INTO player_results(owner,match_id,at,mode,won,xp,damage,elapsed) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING',[v.profile_id,game.s.id,game.s.finished??now,game.s.mode,r.won,r.xp,game.s.damage[game.s.players.findIndex(p=>p.id===v.profile_id)],r.elapsed]);}
   const pp=patch(profileView(v.before),profileView(v.d));
   const belongs=game?.s.players.some(p=>!p.bot&&p.id===v.profile_id);
   if(!Object.keys(pp).length&&!belongs)continue;

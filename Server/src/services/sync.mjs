@@ -3,9 +3,11 @@ import {profileView,matchView} from '../transport/projection.mjs';
 import {contentVersion} from '../domain/catalog.mjs';
 import {ApiError,requireValue} from './errors.mjs';
 export async function snapshot(pool,id){return transaction(pool,async c=>{
- const v=await one(c,'SELECT * FROM vaults WHERE profile_id=$1',[id]);requireValue(v,'Аккаунт недоступен',401);
+ const v=await one(c,'SELECT v.*,p.public_id FROM vaults v JOIN player_directory p ON p.profile_id=v.profile_id WHERE v.profile_id=$1',[id]);requireValue(v,'Аккаунт недоступен',401);
  const a=v.data.game?await one(c,'SELECT * FROM arenas WHERE id=$1',[v.data.game]):null;
- return {apiVersion:3,contentVersion,serverTime:new Date().toISOString(),cursor:v.cursor,revision:v.revision,profile:profileView(v.data),match:a?matchView(a.data,id,a.revision):null};
+ const match=a?matchView(a.data,id,a.revision):null;
+ if(match)for(const p of match.players)if(!p.bot&&!p.publicId)p.publicId=(await one(c,'SELECT public_id FROM player_directory WHERE profile_id=$1',[p.id]))?.public_id;
+ return {apiVersion:3,contentVersion,serverTime:new Date().toISOString(),cursor:v.cursor,revision:v.revision,profile:{...profileView(v.data),publicId:v.public_id},match};
 },{readOnly:true});}
 export async function changes(pool,id,cursor,tokenHash=null){
  requireValue(typeof cursor==='string'&&/^\d{1,19}$/.test(cursor)&&BigInt(cursor)<=9223372036854775807n,'Неверный cursor');

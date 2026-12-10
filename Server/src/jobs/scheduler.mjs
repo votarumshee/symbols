@@ -7,6 +7,8 @@ export async function step(pool,now=Date.now()){return transaction(pool,async c=
 export async function maintain(pool){return transaction(pool,async c=>{
  const vs=(await c.query("SELECT profile_id,cursor FROM vaults v WHERE cursor-event_floor>10000 OR EXISTS(SELECT 1 FROM events WHERE owner=v.profile_id AND created<now()-interval '24 hours') ORDER BY profile_id LIMIT 100 FOR UPDATE SKIP LOCKED")).rows;
  for(const v of vs){const removed=await one(c,"WITH removed AS (DELETE FROM events WHERE owner=$1 AND (created<now()-interval '24 hours' OR cursor<$2::bigint-10000) RETURNING cursor) SELECT max(cursor) AS n FROM removed",[v.profile_id,v.cursor]);if(removed.n)await c.query('UPDATE vaults SET event_floor=greatest(event_floor,$2) WHERE profile_id=$1',[v.profile_id,removed.n]);}
+ await c.query("DELETE FROM email_challenges WHERE expires<now()-interval '1 day'");
+ await c.query("DELETE FROM match_reactions WHERE created<now()-interval '1 day'");
  await c.query("DELETE FROM commands WHERE created<now()-interval '7 days'");await c.query('DELETE FROM recovery_limits WHERE expires<now()');await c.query("DELETE FROM account_sessions WHERE expires<now()-interval '7 days'");await c.query('DELETE FROM browser_sessions WHERE expires<now()');
  const deletions=(await c.query('SELECT profile_id FROM avatar_deletions ORDER BY created FOR UPDATE SKIP LOCKED LIMIT 100')).rows;
  const root=path.resolve(process.env.AVATAR_ROOT??fileURLToPath(new URL('../../public/avatars',import.meta.url)));

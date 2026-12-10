@@ -1,3 +1,5 @@
+import {communityRoutes} from './transport/community-routes.mjs';
+import {createEmailAuth,emailRequestSchema,emailVerifySchema} from './services/email-auth.mjs';
 import {leaderboard} from './services/leaderboard.mjs';
 import Fastify from 'fastify';
 import websocket from '@fastify/websocket';
@@ -5,7 +7,7 @@ import staticFiles from '@fastify/static';
 import {fileURLToPath} from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
-import {createPool} from './repositories/db.mjs';
+import {createPool,transaction} from './repositories/db.mjs';
 import {register,recover,authenticate,limit} from './services/accounts.mjs';
 import {command} from './services/commands.mjs';
 import {snapshot,changes} from './services/sync.mjs';
@@ -18,8 +20,9 @@ import {commandSchemas,registerSchema,recoverSchema} from './transport/schemas.m
 import {browserRoutes} from './transport/browser.mjs';
 import {moderation} from './services/moderation.mjs';
 import {wishesPage,wishesQuery} from './services/wishes.mjs';
-export async function buildApp(cfg,{pool:externalPool}={}){
+export async function buildApp(cfg,{pool:externalPool,mailSender}={}){
  const pool=externalPool??createPool(cfg),app=Fastify({logger:cfg.log===false?false:{level:cfg.log??'info',redact:['req.headers.authorization','req.headers.cookie','res.headers.set-cookie','body','token','code']},disableRequestLogging:true,bodyLimit:16384,requestTimeout:15000,connectionTimeout:30000,keepAliveTimeout:10000,trustProxy:cfg.trustProxy??false,ajv:{customOptions:{removeAdditional:false}}});
+ const emailAuth=createEmailAuth(pool,cfg,mailSender);
  app.decorate('pool',pool);const metrics={requests:0,errors:0,httpBytes:0,wsMessages:0,wsBytes:0,connections:0,latencyMs:0};app.decorate('metrics',metrics);
  const {hub,close:closeHub}=await eventHub(pool,app.log);let stopScheduler;
  app.addHook('onResponse',async(req,reply)=>{metrics.requests++;metrics.latencyMs+=reply.elapsedTime;if(reply.statusCode>=500)metrics.errors++;metrics.httpBytes+=Number(reply.getHeader('content-length')??0);});
@@ -44,6 +47,15 @@ export async function buildApp(cfg,{pool:externalPool}={}){
  app.post('/api/v3/account/register',{schema:{body:registerSchema}},async(req,reply)=>{await limit(pool,'register:'+req.ip,10,900);return reply.code(201).send(await register(pool,req.body.nick));});
  app.post('/api/v3/account/recover',{schema:{body:recoverSchema}},async req=>{await limit(pool,'recover:'+req.ip,5,900);return recover(pool,req.body.code);});
  async function auth(req){req.user=await authenticate(pool,req.headers.authorization?.startsWith('Bearer ')?req.headers.authorization.slice(7):null);}
+ communityRoutes(app,'/api/v3',pool,auth);
+ app.get('/api/v3/account/email/status',async()=>({available:emailAuth.ready}));
+ app.post('/api/v3/account/email/request',{schema:{body:emailRequestSchema}},async req=>{await limit(pool,'mail-ip:'+req.ip,10,900);return emailAuth.request(req.body.email,'login');});
+ app.post('/api/v3/account/email/verify',{schema:{body:emailVerifySchema}},async req=>{await limit(pool,'mail-verify:'+req.ip,30,900);const result=await transaction(pool,c=>emailAuth.verify(c,req.body,'login'));if(!result)throw new ApiError(400,'INVALID_EMAIL_CODE','Неверный или истёкший код');return result;});
+ app.post('/api/v3/account/email/bind/request',{preHandler:auth,schema:{body:emailRequestSchema}},req=>emailAuth.request(req.body.email,'bind',req.user.profile_id));
+ app.post('/api/v3/account/email/bind/verify',{preHandler:auth,schema:{body:emailVerifySchema}},async req=>{
+  const result=await transaction(pool,async c=>{await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',['command:'+req.user.profile_id]);await authenticate(c,req.headers.authorization.slice(7));return emailAuth.verify(c,req.body,'bind',req.user.profile_id);});
+  if(!result)throw new ApiError(400,'INVALID_EMAIL_CODE','Неверный или истёкший код');return result;
+ });
  app.get('/api/v3/bootstrap',{preHandler:auth},req=>snapshot(pool,req.user.profile_id));
  app.get('/api/v3/leaderboard',{preHandler:auth},req=>leaderboard(pool,req.user.profile_id));
  app.get('/api/v3/moderation',{preHandler:auth},req=>moderation(pool,req.user.profile_id));
@@ -62,7 +74,7 @@ export async function buildApp(cfg,{pool:externalPool}={}){
  });
  const connections=new Map();
  app.get('/api/v3/events',{websocket:true,preValidation:async req=>{await auth(req);await limit(pool,'ws:'+req.user.profile_id,30,60);if((connections.get(req.user.profile_id)??0)>=3||metrics.connections>=1000)throw new ApiError(429,'CONNECTION_LIMIT','Лимит соединений');},schema:{querystring:cursorQuery}},(socket,req)=>{const id=req.user.profile_id;connections.set(id,(connections.get(id)??0)+1);socket.once('close',()=>{const remaining=(connections.get(id)??1)-1;if(remaining>0)connections.set(id,remaining);else connections.delete(id);});stream(socket,req,pool,hub,metrics);});
- await app.register(browserRoutes,{prefix:'/api/web/v3',pool,cfg,hub});
+ await app.register(browserRoutes,{prefix:'/api/web/v3',pool,cfg,hub,emailAuth});
  app.addHook('onReady',async()=>{if(cfg.scheduler!==false)stopScheduler=scheduler(pool,app.log);});
  app.addHook('preClose',async()=>{for(const socket of app.websocketServer.clients)socket.close(1001,'Server shutdown');});
  app.addHook('onClose',async()=>{if(stopScheduler)await stopScheduler();await closeHub();if(!externalPool)await pool.end();});
