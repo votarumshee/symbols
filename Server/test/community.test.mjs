@@ -33,6 +33,14 @@ test('community and email persist across sessions with authorization and replay 
    assert.equal(await pub(a),(await snapshot(pool,a.id)).profile.publicId);
    assert.equal((await post(null,'account/recover',{code:ids[0]})).statusCode,401);
   });
+  await t.test('all thirty free animal avatars persist and paid avatars remain protected',async()=>{
+   const {AVATARS}=await import('../src/domain/avatars.mjs');
+   const free=AVATARS.filter(([id])=>!['thunderlion','firec'].includes(id));assert.equal(free.length,30);
+   const balance=(await snapshot(pool,a.id)).profile.balanceCents;
+   for(const [avatar] of free){await run(a,'avatar',{avatar});assert.equal((await snapshot(pool,a.id)).profile.avatar,avatar);}
+   assert.equal((await snapshot(pool,a.id)).profile.balanceCents,balance);
+   for(const avatar of ['unknown','thunderlion','firec'])await assert.rejects(run(a,'avatar',{avatar}));
+  });
   await t.test('request direction, acceptance, cancellation and friendships survive restart',async()=>{
    const key=randomUUID(),r=await run(a,'friend-request',{publicId:await pub(b)},key);assert.deepEqual(await run(a,'friend-request',{publicId:await pub(b)},key),r);
    assert.equal((await communityView(pool,b.id)).incoming.length,1);assert.equal((await communityView(pool,a.id)).outgoing.length,1);

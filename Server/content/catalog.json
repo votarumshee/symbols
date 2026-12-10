@@ -6373,6 +6373,230 @@
         "levelsAfter300": "dist/progression.mjs: levelThreshold",
         "source": "server/v2.mjs"
       }
+    },
+    {
+      "category": "avatar",
+      "key": "fox",
+      "payload": {
+        "emoji": "🦊",
+        "name": "Лисёнок"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "wolf",
+      "payload": {
+        "emoji": "🐺",
+        "name": "Волчонок"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "cat",
+      "payload": {
+        "emoji": "🐱",
+        "name": "Котёнок"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "dog",
+      "payload": {
+        "emoji": "🐶",
+        "name": "Щенок"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "tiger",
+      "payload": {
+        "emoji": "🐯",
+        "name": "Тигрёнок"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "bear",
+      "payload": {
+        "emoji": "🐻",
+        "name": "Медвежонок"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "panda",
+      "payload": {
+        "emoji": "🐼",
+        "name": "Панда"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "raccoon",
+      "payload": {
+        "emoji": "🦝",
+        "name": "Енот"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "koala",
+      "payload": {
+        "emoji": "🐨",
+        "name": "Коала"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "rabbit",
+      "payload": {
+        "emoji": "🐰",
+        "name": "Кролик"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "hamster",
+      "payload": {
+        "emoji": "🐹",
+        "name": "Хомяк"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "mouse",
+      "payload": {
+        "emoji": "🐭",
+        "name": "Мышонок"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "hedgehog",
+      "payload": {
+        "emoji": "🦔",
+        "name": "Ёжик"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "squirrel",
+      "payload": {
+        "emoji": "🐿️",
+        "name": "Белочка"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "otter",
+      "payload": {
+        "emoji": "🦦",
+        "name": "Выдра"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "beaver",
+      "payload": {
+        "emoji": "🦫",
+        "name": "Бобр"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "deer",
+      "payload": {
+        "emoji": "🦌",
+        "name": "Оленёнок"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "horse",
+      "payload": {
+        "emoji": "🐴",
+        "name": "Лошадка"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "unicorn",
+      "payload": {
+        "emoji": "🦄",
+        "name": "Единорог"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "cow",
+      "payload": {
+        "emoji": "🐮",
+        "name": "Корова"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "pig",
+      "payload": {
+        "emoji": "🐷",
+        "name": "Поросёнок"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "frog",
+      "payload": {
+        "emoji": "🐸",
+        "name": "Лягушка"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "monkey",
+      "payload": {
+        "emoji": "🐵",
+        "name": "Обезьянка"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "penguin",
+      "payload": {
+        "emoji": "🐧",
+        "name": "Пингвин"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "owl",
+      "payload": {
+        "emoji": "🦉",
+        "name": "Сова"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "parrot",
+      "payload": {
+        "emoji": "🦜",
+        "name": "Попугай"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "crocodile",
+      "payload": {
+        "emoji": "🐊",
+        "name": "Крокодил"
+      }
+    },
+    {
+      "category": "avatar",
+      "key": "shark",
+      "payload": {
+        "emoji": "🦈",
+        "name": "Акула"
+      }
     }
   ],
   "relations": [

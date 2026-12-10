@@ -6,7 +6,7 @@ import { Client } from "./client.mjs";
 import { hasSymbol, symbolName, upgradeInfo, maxUpgrade } from "./upgrades.mjs";
 import { CASES, casePrice } from "./cases.mjs";
 import { FRAMES, activeFrame, unlockedFrames, framedAvatar } from "./frames.mjs";
-import { AVATARS, avatar } from "./avatars.mjs";
+import { AVATARS, FREE_AVATARS, avatar } from "./avatars.mjs";
 import { money, parseMoney, walletTotal } from "./money.mjs";
 import { rarityStrip } from "./rarity.mjs";
 import { TYPES, DIRECTED, BOOSTERS } from "./engine.mjs";
@@ -326,7 +326,7 @@ async function showSafety() {
 }
 
 function showAvatars() {
-  const options = AVATARS.filter(([id]) => ["lion", "eagle"].includes(id) || profile.ownedAvatars?.includes(id));
+  const options = AVATARS.filter(([id]) => FREE_AVATARS.some(([free])=>free===id) || profile.ownedAvatars?.includes(id));
   const d = modal("Твоя аватарка", `<div class="avatar-picker">${options.map(([id, , name]) => `<button class="avatar-option ${profile.avatar === id ? "chosen" : ""}" data-avatar-id="${id}" aria-label="${name}">${avatar(id)}<span>${name}</span></button>`).join("")}</div>`);
   d.querySelectorAll("[data-avatar-id]").forEach((b) => b.onclick = () => act(async () => {
     await request("avatar", { avatar: b.dataset.avatarId });

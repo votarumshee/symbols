@@ -8,8 +8,8 @@ import {levelInfo,trialResult} from '../src/domain/progression.mjs';
 import {drawCase} from '../src/domain/cases.mjs';
 import {matchView,profileView} from '../src/transport/projection.mjs';
 test('catalog count, Cyrillic, references and probability totals',()=>{
- assert.equal(catalog.records.length,676);assert.equal(catalog.relations.length,456);
- const keys=new Set(catalog.records.map(r=>r.category+':'+r.key));assert.equal(keys.size,676);
+ assert.equal(catalog.records.length,704);assert.equal(catalog.relations.length,456);
+ const keys=new Set(catalog.records.map(r=>r.category+':'+r.key));assert.equal(keys.size,704);
  for(const r of catalog.relations){assert.ok(keys.has(r.category+':'+r.key));assert.ok(keys.has(r.targetCategory+':'+r.targetKey));}
  assert.equal(current.TYPES.inspect.name,'Осмотр');for(const c of records('case')){assert.equal(c.payload.drops.reduce((n,d)=>n+d[1],0),10000);assert.equal(drawCase(c.payload,0),c.payload.drops[0][0]);assert.equal(drawCase(c.payload,.99999999),c.payload.drops.at(-1)[0]);}
 });
