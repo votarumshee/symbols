@@ -1,5 +1,6 @@
 // Isolated synthetic fixture; refuses databases without an explicit test name.
 import fs from 'node:fs';
+import assert from 'node:assert/strict';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {openDatabase} from '../../.reference/scripts/local-db.mjs';
@@ -20,8 +21,12 @@ const progress=JSON.parse(sql.prepare('SELECT data FROM profiles WHERE id=?').ge
 const recovery=await legacy('recovery-code',{nick:data.nick,progress});sql.close();
 const pool=createPool({databaseUrl:url});try{
  const report=await importDatabase(pool,file,{dryRun:false});if(!report.ok)throw Error('Import reconciliation failed');
+ // Retired skins remain private imported data, while the current API shows classic art.
+ const stored=(await pool.query('SELECT data FROM vaults WHERE profile_id=$1',[session.id])).rows[0].data;
+ assert.deepEqual(stored.skins,data.skins);assert.deepEqual(stored.ownedSkins,data.ownedSkins);
+ const expected={...data,skins:{},ownedSkins:{}};
  // Private test runner arguments. Never commit this file or use real player codes.
- fs.writeFileSync(path.join(root,'import-fixture.json'),JSON.stringify({code:recovery.code,id:session.id,expected:data}));
+ fs.writeFileSync(path.join(root,'import-fixture.json'),JSON.stringify({code:recovery.code,id:session.id,expected}));
  fs.writeFileSync(new URL('../docs/import-verification.json',import.meta.url),JSON.stringify({synthetic:true,source:'original exported Worker',ok:report.ok,profiles:report.targetProfiles,balanceCents:report.targetBalanceCents,ownershipVerified:report.ownershipVerified,openListingsVerified:report.openListingsVerified},null,2));
  console.log('Synthetic legacy account created through original Worker and imported; private fixture saved.');
 }finally{await pool.end();}
