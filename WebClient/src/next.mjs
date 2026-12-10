@@ -1,3 +1,6 @@
+import {communityUI,REACTIONS} from './community-ui.mjs';
+import {showEmail} from './email-ui.mjs';
+import {leaderboardScreen} from './leaderboard.mjs';
 import { clientStorage, flushStorage, transport, lifecycle, native, storageError, resetStorage, markStorageError, minimizeApp } from "./platform.mjs";
 import { Client } from "./client.mjs";
 import { hasSymbol, symbolName, upgradeInfo, maxUpgrade } from "./upgrades.mjs";
@@ -9,7 +12,6 @@ import { rarityStrip } from "./rarity.mjs";
 import { TYPES, DIRECTED, BOOSTERS } from "./engine.mjs";
 import { BASE, PRICES, STORAGE_KEY, freshProgress } from "./economy.mjs";
 import { skinIcon } from "./skin-icons.mjs";
-import { SKINS, SKIN_SYMBOLS, ownsSkin, skinsFor } from "./skins.mjs";
 import { rankBadge } from "./rank-art.mjs";
 import { RANKS } from "./profile.mjs";
 import { LEVEL_NAMES } from "./history.mjs";
@@ -19,6 +21,8 @@ import { boostVisuals, lightning } from "./boost-visuals.mjs";
 import { animateShots, soundEnabled, toggleSound } from "./effects.mjs";
 import { tutorialAdvice } from "./tutorial.mjs";
 import { wishesScreen } from "./wishes.mjs";
+let ranking = null;
+async function loadRanking(){const c=client.context();const board=await client.request('leaderboard',undefined,undefined,undefined,c);client.assertCurrent(c);ranking=board;}
 const app = document.querySelector("#app"), manager = safeManager(), storage = manager.storage;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 function safeManager(){try{return accounts(clientStorage);}catch{markStorageError();const m=new Map();return accounts({getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)});}}
@@ -41,8 +45,8 @@ function showPromo(){
  const d=modal('Промокод','<form id="promo-form"><label for="promo-code">Введи промокод</label><input id="promo-code" maxlength="40" required autocomplete="off"><button class="primary" type="submit">Применить</button></form>');
  d.querySelector('form').onsubmit=e=>{e.preventDefault();act(async()=>{const result=await request('promo',{code:d.querySelector('input').value});d.close();notice=result.promo==='100'?'Получено '+BigInt(result.rubies).toLocaleString('ru-RU')+' рубинов!':'Получено по 25 каждого расходуемого символа!';});};
 }
-function icon(type, dir = 0, skin = profile?.skins?.[type] ?? "classic") {
-  return skinIcon(type, dir, skin);
+function icon(type, dir = 0) {
+  return skinIcon(type, dir, "classic");
 }
 const details = { arrowx2: "40 урона. Пробивает обычный смайлик, но не круг. До 30 установок за партию. Усилители повышают урон. Отражается от треугольника.", arrow: "20 урона. С усилением — 50. Круг не пробивает даже с усилителями. Пуля летит после ответа соперника.", smile: "Простой защитный блок.", point: "Усиливает символ по выбранному направлению. Сила: 1.", erase: "Убирает свой символ. Ход не тратится. Первый использованный экземпляр не возвращается.", circle: "Сильный блок. Лазер, танк и меч пробивают без усиления. Обычная стрелочка не пробивает.", electricity: "Красный щит X2. Танк, лазер и стрелочка не пробивают. Меч пробивает.", sword: "250 урона. Пробивает до двух кругов. Каждый уничтоженный блок или усилитель отнимает 50 урона. Пробивает обратную связь.", tank: "200 урона. Пробивает круг и усилители. Электричество не пробивает.", laser: "100 урона. Пробивает круг и обратную связь без усилителей. После обратной связи — 50 урона.", feedback: "Отражает стрелочку и стрелочку X2. Меч, танк и лазер пробивают без усилителей.", inspect: "Усилитель силой 3.", powerful: "Усилитель силой 6.", angry: "Даёт два действия подряд.", teleport: "Переносит свой символ в свободную клетку." };
 async function api(route, body = {}) {
@@ -129,13 +133,13 @@ function levelBlock() {
   return `<button class="level-info quiet" data-level-info><strong>Уровень ${l.level}</strong><span>${l.xp} / ${l.next ?? "MAX"} очков</span><span class="xp-track"><i style="width:${ratio}%"></i></span></button>`;
 }
 function top() {
-  return `<header class="v2-top"><button class="rank-corner " data-rank><span>${esc(profile.rank?.name || "Без звания")}</span>${profile.rank ? rankBadge(profile.rank) : '<span class="empty-emblem">◇</span>'}<small>${esc(profile.nick)}</small></button>${levelBlock()}<button class="avatar-button" data-profile aria-label="Открыть профиль">${framedAvatar(profile.avatar, activeFrame(profile), levelInfo(profile.xp).level)}</button><div class="wallet"><span class="wallet-amount">${money(walletTotal(profile))}</span><small>рубинов</small></div></header>`;
+  return `<header class="v2-top"><button class="rank-corner " data-rank><small class="player-public-id">ID ${esc(profile.publicId??"…")}</small><span>${esc(profile.rank?.name || "Без звания")}</span>${profile.rank ? rankBadge(profile.rank) : '<span class="empty-emblem">◇</span>'}<small>${esc(profile.nick)}</small></button>${levelBlock()}<button class="avatar-button" data-profile aria-label="Открыть профиль">${framedAvatar(profile.avatar, activeFrame(profile), levelInfo(profile.xp).level)}</button><div class="wallet"><span class="wallet-amount">${money(walletTotal(profile))}</span><small>рубинов</small></div></header>`;
 }
 function home() {
-  return `<section class="hub">${top()}<div class="hub-title"><div class="menu-art"><div class="symbol-tile">${icon("arrow")}</div><div class="symbol-tile">${icon("king")}</div><div class="symbol-tile">${icon("smile")}</div></div><h1>Символы</h1></div><div class="hub-main"><button class="primary" data-nav="modes">Играть</button><button class="choice" data-profile>Профиль</button><button class="choice" data-nav="inventory">Инвентарь</button><button class="primary change-button" data-nav="wishes">Изменить</button></div><div class="upgrade-entry"><button class="primary" data-nav="upgrades">Улучшить</button></div><nav class="hub-bottom"><button class="quiet" data-nav="market">Рынок</button><button class="quiet" data-nav="shop">Магазин</button><button class="quiet" data-nav="quests">Задания</button><button class="quiet" data-promo>Промокод</button><button class="quiet" data-accounts>Аккаунты</button><button class="quiet" data-rules>Правила</button></nav></section>`;
+  return `<section class="hub">${top()}<div class="hub-title"><div class="menu-art"><div class="symbol-tile">${icon("arrow")}</div><div class="symbol-tile">${icon("king")}</div><div class="symbol-tile">${icon("smile")}</div></div><h1>Символы</h1></div><div class="hub-main"><button class="primary" data-nav="modes">Играть</button><button class="choice" data-profile>Профиль</button><button class="choice" data-nav="inventory">Инвентарь</button><button class="primary change-button" data-nav="wishes">Изменить</button></div><div class="upgrade-entry"><button class="primary" data-nav="upgrades">Улучшить</button></div><nav class="hub-bottom"><button class="quiet" data-nav="market">Рынок</button><button class="quiet" data-nav="shop">Магазин</button><button class="quiet" data-nav="ranking">Рейтинг</button><button class="quiet" data-nav="quests">Задания</button><button class="quiet" data-promo>Промокод</button><button class="quiet" data-accounts>Аккаунты</button><button class="quiet" data-rules>Правила</button></nav></section>`;
 }
 function modes() {
-  return `<section class="v2-page">${back()}<h1>Играть</h1><div class="mode-list"><button class="choice" data-start="play"><strong>Играть</strong><small>Соперник твоего уровня</small></button><button class="choice" data-start="duel"><strong>Дуэль</strong><small>Один на один</small></button><button class="choice" data-start="team"><strong>Дуэль 2 на 2</strong><small>Четыре короля · две команды</small></button><button class="choice" data-start="trial"><strong>Повысить звание</strong><small>Пять сложностей · партия ${(profile.trialRun?.length ?? 0) + 1} из 5</small></button></div><label class="size-picker">Размер поля <select id="board-size"><option value="small" ${small ? "selected" : ""}>10 × 14</option><option value="large" ${!small ? "selected" : ""}>28 × 20</option></select></label><div class="dialog-actions"><button class="quiet" data-room>С другом по коду</button><button class="quiet" data-start="local">Вдвоём на одном устройстве</button></div></section>`;
+  return `<section class="v2-page">${back()}<h1>Играть</h1><div class="mode-list"><button class="choice" data-start="play"><strong>Играть</strong><small>Соперник твоего уровня</small></button><button class="choice" data-start="duel"><strong>Дуэль</strong><small>Один на один</small></button><button class="choice" data-start="team"><strong>Дуэль 2 на 2</strong><small>Четыре короля · две команды</small></button><button class="choice" data-start="trial"><strong>Рейтинговая игра</strong><small>Пять сложностей · партия ${(profile.trialRun?.length ?? 0) + 1} из 5</small></button></div><label class="size-picker">Размер поля <select id="board-size"><option value="small" ${small ? "selected" : ""}>10 × 14</option><option value="large" ${!small ? "selected" : ""}>28 × 20</option></select></label><div class="dialog-actions"><button class="quiet" data-room>С другом по коду</button><button class="quiet" data-start="local">Вдвоём на одном устройстве</button></div></section>`;
 }
 function back() {
   return '<button class="quiet" data-nav="home">На главную</button>';
@@ -150,17 +154,17 @@ function market() {
 }
 function marketOffers() {
   const count = groups.find((g) => g.symbol === filter)?.count ?? 0;
-  return `<section class="v2-page market-detail"><div class="offers-top"><button class="quiet market-back" id="market-back" aria-label="Назад ко всем символам">←</button><div class="wallet"><span class="wallet-amount">${money(walletTotal(profile))}</span><small>рубинов</small></div></div><header class="offers-symbol">${icon(filter, 0, "classic")}<div><h1>${TYPES[filter].name}</h1>${rarityStrip(filter)}</div><div class="offers-total"><strong>${count}</strong><span>загруженных предложений</span></div></header><div class="offers-controls"><button class="choice" id="sort-price">Цена ${desc ? "↓" : "↑"}</button><button class="quiet" id="refresh-market">Обновить</button></div><div class="offers-scroll" tabindex="0" aria-label="Предложения продавцов"><div class="offers-list">${listings.map((l) => `<article class="offer-row"><span class="offer-skin" title="${SKINS.find((s) => s.id === l.skin)?.name ?? "Без скина"}">${icon(l.symbol, 0, l.skin ?? "classic")}<small>${SKINS.find((s) => s.id === l.skin)?.name ?? "Обычный"}</small></span><span class="offer-seller" title="${esc(l.nick)}">${esc(l.nick)}</span><strong class="offer-price">${money(l.priceCents)}</strong><button class="primary offer-buy" ${l.seller !== session.id && Number(profile.balanceCents) < Number(l.priceCents) ? "disabled" : ""} data-${l.seller === session.id ? "cancel-listing" : "buy"}="${l.id}" aria-label="${l.seller === session.id ? "Снять с продажи" : "Купить"} ${TYPES[filter].name} за ${money(l.priceCents)} рубинов">${l.seller === session.id ? "Снять с продажи" : "Купить"}</button></article>`).join("")}</div>${!listings.length ? '<div class="market-empty"><h2>Предложений пока нет</h2><button class="primary" data-nav="inventory">Открыть инвентарь</button></div>' : ""}${nextOffset !== null ? '<button class="choice more-items" id="more-market">Показать ещё предложения</button>' : ""}</div></section>`;
+  return `<section class="v2-page market-detail"><div class="offers-top"><button class="quiet market-back" id="market-back" aria-label="Назад ко всем символам">←</button><div class="wallet"><span class="wallet-amount">${money(walletTotal(profile))}</span><small>рубинов</small></div></div><header class="offers-symbol">${icon(filter, 0, "classic")}<div><h1>${TYPES[filter].name}</h1>${rarityStrip(filter)}</div><div class="offers-total"><strong>${count}</strong><span>загруженных предложений</span></div></header><div class="offers-controls"><button class="choice" id="sort-price">Цена ${desc ? "↓" : "↑"}</button><button class="quiet" id="refresh-market">Обновить</button></div><div class="offers-scroll" tabindex="0" aria-label="Предложения продавцов"><div class="offers-list">${listings.map((l) => `<article class="offer-row"><span class="offer-symbol">${icon(filter)}</span><span class="offer-seller" title="${esc(l.nick)}">${esc(l.nick)}</span><strong class="offer-price">${money(l.priceCents)}</strong><button class="primary offer-buy" ${l.seller !== session.id && Number(profile.balanceCents) < Number(l.priceCents) ? "disabled" : ""} data-${l.seller === session.id ? "cancel-listing" : "buy"}="${l.id}" aria-label="${l.seller === session.id ? "Снять с продажи" : "Купить"} ${TYPES[filter].name} за ${money(l.priceCents)} рубинов">${l.seller === session.id ? "Снять с продажи" : "Купить"}</button></article>`).join("")}</div>${!listings.length ? '<div class="market-empty"><h2>Предложений пока нет</h2><button class="primary" data-nav="inventory">Открыть инвентарь</button></div>' : ""}${nextOffset !== null ? '<button class="choice more-items" id="more-market">Показать ещё предложения</button>' : ""}</div></section>`;
 }
 function shopNav() {
-  return `<div class="shop-navigation">${back()}<nav aria-label="Раздел магазина"><button class="choice ${shopTab === "cases" ? "shop-tab-active" : ""}" data-shop-tab="cases">Кейсы</button><button class="choice ${shopTab === "goods" ? "shop-tab-active" : ""}" data-shop-tab="goods">Магазин</button><button class="choice ${shopTab === "skins" ? "shop-tab-active" : ""}" data-shop-tab="skins">Скины</button></nav></div>`;
+  return `<div class="shop-navigation">${back()}<nav aria-label="Раздел магазина"><button class="choice ${shopTab === "cases" ? "shop-tab-active" : ""}" data-shop-tab="cases">Кейсы</button><button class="choice ${shopTab === "goods" ? "shop-tab-active" : ""}" data-shop-tab="goods">Магазин</button></nav></div>`;
 }
 function goods() {
   const owned = profile.ownedAvatars?.includes("thunderlion");
-  return `<section class="v2-page">${shopNav()}<div class="market-heading"><h1>Магазин</h1><div class="wallet"><span class="wallet-amount">${money(walletTotal(profile))}</span><small>рубинов</small></div></div><article class="avatar-bundle">${avatar("thunderlion")}<h2>Лев с молнией</h2><p>Аватарка и 5 стрелочек X2</p><div class="bundle-symbol">${icon("arrowx2", 0, "classic")}<strong>×5</strong></div><button class="primary" id="buy-avatar-bundle" ${owned || profile.balanceCents < 5e4 ? "disabled" : ""}>${owned ? "Куплено" : "Купить за 500 рубинов"}</button></article><article class="avatar-bundle">${avatar("firec")}<h2>Огненная C</h2><p>Аватарка и один «Осмотр»</p><div class="bundle-symbol">${icon("inspect", 0, "classic")}<strong>×1</strong></div><button class="primary" id="buy-fire-avatar" ${profile.ownedAvatars?.includes("firec") || profile.balanceCents < 1e5 ? "disabled" : ""}>${profile.ownedAvatars?.includes("firec") ? "Куплено" : "Купить за 1000 рубинов"}</button></article></section>`;
+  return `<section class="v2-page">${shopNav()}<div class="market-heading"><h1>Магазин</h1><div class="wallet"><span class="wallet-amount">${money(walletTotal(profile))}</span><small>рубинов</small></div></div><article class="avatar-bundle">${avatar("thunderlion")}<h2>Лев с молнией</h2><p>Аватарка и 5 стрелочек X2</p><div class="bundle-symbol">${icon("arrowx2", 0, "classic")}<strong>×5</strong></div><button class="primary" id="buy-avatar-bundle" ${owned || profile.balanceCents < 1e4 ? "disabled" : ""}>${owned ? "Куплено" : "Купить за 100 рубинов"}</button></article><article class="avatar-bundle">${avatar("firec")}<h2>Огненная C</h2><p>Аватарка и один «Осмотр»</p><div class="bundle-symbol">${icon("inspect", 0, "classic")}<strong>×1</strong></div><button class="primary" id="buy-fire-avatar" ${profile.ownedAvatars?.includes("firec") || profile.balanceCents < 2e4 ? "disabled" : ""}>${profile.ownedAvatars?.includes("firec") ? "Куплено" : "Купить за 200 рубинов"}</button></article></section>`;
 }
 function shop() {
-  if (shopTab === "skins") return skinShop();
+
   if (shopTab === "goods") return goods();
   return `<section class="v2-page">${shopNav()}<div class="market-heading"><h1>Магазин</h1><button class="quiet" data-nav="market">Рынок</button><div class="wallet"><span class="wallet-amount">${money(walletTotal(profile))}</span><small>рубинов</small></div></div><p>Один кейс — один символ. Открытие купленного кейса бесплатно.</p><div class="case-grid">${CASES.map((c) => `<button class="case-card case-${c.tone}" data-case="${c.id}"><span class="case-mark" aria-hidden="true">${c.mark}</span><strong>${c.name}</strong><span>${money(casePrice(c))} рубинов</span><small>У тебя: ${profile.cases?.[c.id] ?? 0}</small><span class="case-symbols">${c.drops.map(([t]) => icon(t)).join("")}</span></button>`).join("")}</div>${profile.lastCaseDrop ? `<div class="last-drop"><span>Последний выигрыш</span>${icon(profile.lastCaseDrop.symbol)}<strong>${TYPES[profile.lastCaseDrop.symbol].name}</strong>${rarityStrip(profile.lastCaseDrop.symbol)}<button class="quiet" data-nav="inventory">В инвентарь</button></div>` : ""}</section>`;
 }
@@ -168,14 +172,6 @@ function upgrades() {
   return `<section class="v2-page">${back()}<h1>Улучшить</h1><div class="wallet"><span class="wallet-amount">${money(walletTotal(profile))}</span><small>рубинов</small></div><p>Постоянные улучшения действуют со следующей партии. Король: +10 жизней. Символы: +1 использование за партию.</p><div class="inventory-grid">${["king", ...Object.keys(TYPES)].map((t) => {
     const u = upgradeInfo(profile, t), available = hasSymbol(profile, t), bulk = maxUpgrade(profile, t);
     return `<article class="inventory-card upgrade-card"><button class="quiet upgrade-max" data-upgrade-max="${t}" data-level="${u.level}" ${!available || !bulk.count ? "disabled" : ""}>Улучшить на максимум${bulk.count ? " · +" + bulk.count + " · " + money(bulk.cost) + " руб." : ""}</button>${icon(t)}<strong>${symbolName(t)}</strong><span>${t === "king" ? u.value + " жизней" : u.unlimited ? "Без ограничений" : u.value + " использований"}</span><small>Улучшений: ${u.level}</small><button class="primary" data-upgrade="${t}" data-level="${u.level}" ${!available || u.price === null || profile.balanceCents < u.price * 100 ? "disabled" : ""}>${!available ? "Нет символа" : u.unlimited ? "Уже без лимита" : u.price === null ? "Максимум" : "Улучшить · " + u.price + " рубинов"}</button></article>`;
-  }).join("")}</div></section>`;
-}
-function skinShop() {
-  const available = SKIN_SYMBOLS.filter((t) => hasSymbol(profile, t));
-  if (!available.includes(skinSymbol)) skinSymbol = available[0];
-  return `<section class="v2-page">${shopNav()}<h1>Скины символов</h1><div class="wallet"><span class="wallet-amount">${money(walletTotal(profile))}</span><small>рубинов</small></div><p>Покупка навсегда для выбранного символа. Сила и лимит не меняются.</p><div class="skin-symbol-tabs">${available.map((t) => `<button class="quiet" data-skin-symbol="${t}" aria-pressed="${t === skinSymbol}">${symbolName(t)}</button>`).join("")}</div><div class="skins-carousel">${skinsFor(skinSymbol).map((s) => {
-    const owned = ownsSkin(profile, skinSymbol, s.id), selected2 = (profile.skins?.[skinSymbol] ?? "classic") === s.id;
-    return `<article class="skin-card ${s.effect ? "skin-card-arcana" : ""}">${icon(skinSymbol, 0, s.id)}<h2>${s.name}</h2>${s.effect ? `<span class="rarity-strip rarity-arcana">${s.effect}</span>` : ""}<p>${symbolName(skinSymbol)}</p><p>${s.price === 0 ? "Бесплатно" : owned ? "Куплено" : s.price + " рубинов"}</p><button class="primary" data-equip-skin="${s.id}" ${selected2 ? "disabled" : ""}>${selected2 ? "Выбрано" : owned ? "Выбрать" : "Купить за " + s.price + " рубинов"}</button></article>`;
   }).join("")}</div></section>`;
 }
 function showFrames() {
@@ -291,63 +287,28 @@ function showDirectSale(t) {
   });};
 }
 function showSell(t) {
-  const owned = skinsFor(t).filter((s) => s.id !== "classic" && ownsSkin(profile, t, s.id));
-  const form = modal("Продать " + TYPES[t].name, `<form id="sell-form"><div class="sale-skin-top"><button type="button" class="quiet" id="add-sale-skin" ${owned.length ? "" : "disabled"}>Добавить скин</button><label id="sale-skin-label" hidden>Скин<select id="sale-skin"><option value="">Без скина</option>${owned.map((s) => `<option value="${s.id}">${s.name} · +${money(s.price * 90)} руб.</option>`).join("")}</select></label></div><div id="sale-preview" class="item-preview">${icon(t, 0, "classic")}</div><label>Количество: <output id="sell-quantity-value">1</output><input name="quantity" type="range" min="1" max="${profile.inventory[t]}" value="1" step="1"></label><div class="quantity-ends"><span>1</span><span id="sale-max">${profile.inventory[t]}</span></div><p id="sell-remaining">Останется: ${profile.inventory[t] - 1}</p><label>Цена символа без скина<input name="price" type="text" inputmode="decimal" placeholder="4,25" required></label><p id="sale-total">Укажи цену символа.</p><p>Скин добавляется к одному экземпляру. Доплата — 90% его цены в магазине. Скин перейдёт покупателю; при отмене вернётся тебе.</p><button class="primary" type="submit">Выставить на рынок</button></form>`);
-  const slider = form.querySelector("[name=quantity]"), priceInput = form.querySelector("[name=price]"), select = form.querySelector("#sale-skin");
-  const refresh = () => {
-    const skin = owned.find((s) => s.id === select.value), max = skin ? 1 : profile.inventory[t];
-    slider.max = String(max);
-    if (Number(slider.value) > max) slider.value = String(max);
-    slider.disabled = max === 1;
-    form.querySelector("#sale-max").textContent = max;
-    form.querySelector("#sell-quantity-value").textContent = slider.value;
-    form.querySelector("#sell-remaining").textContent = "Останется: " + (profile.inventory[t] - Number(slider.value));
-    form.querySelector("#sale-preview").innerHTML = icon(t, 0, skin?.id ?? "classic");
-    try {
-      const base = parseMoney(priceInput.value), extra = skin ? skin.price * 90 : 0;
-      form.querySelector("#sale-total").textContent = "За один: " + money(base) + " + " + money(extra) + " за скин = " + money(base + extra) + " рубинов.";
-    } catch {
-      form.querySelector("#sale-total").textContent = skin ? "Доплата за скин: " + money(skin.price * 90) + " рубинов. Укажи цену символа." : "Укажи цену символа.";
-    }
-  };
-  form.querySelector("#add-sale-skin").onclick = () => {
-    form.querySelector("#sale-skin-label").hidden = false;
-    select.focus();
-  };
-  select.onchange = refresh;
-  slider.oninput = refresh;
-  priceInput.oninput = refresh;
-  refresh();
-  form.querySelector("form").onsubmit = (e) => {
-    e.preventDefault();
-    const price = priceInput.value, quantity = Number(slider.value), skin = select.value;
-    act(async () => {
-      await request("sell", { symbol: t, price, quantity, skin });
-      form.close();
-      page = "inventory";
-      notice = "Выставлено на рынок: " + TYPES[t].name + " ×" + quantity + ".";
-    });
-  };
-  priceInput.focus();
+ const max=Math.min(100,profile.inventory[t]??0),d=modal('Выставить '+TYPES[t].name,`<form id="sell-form"><label>Количество<input name="quantity" type="number" min="1" max="${max}" step="1" value="1" required></label><label>Цена за штуку<input name="price" inputmode="decimal" required></label><button class="primary">Выставить на рынок</button></form>`);
+ d.querySelector('form').onsubmit=e=>{e.preventDefault();act(async()=>{await request('sell',{symbol:t,quantity:Number(d.querySelector('[name=quantity]').value),price:d.querySelector('[name=price]').value,skin:'classic'});d.close();page='inventory';notice='Символ выставлен на рынок.';});};
 }
 function showRank() {
   modal("Твоё звание", `<div class="rank-only">${profile.rank ? rankBadge(profile.rank, "large") : '<span class="empty-emblem">◇</span>'}<h3>${esc(profile.rank?.name || "Без звания")}</h3><div class="rank-meter"><i style="width:${profile.rankProgress ?? 0}%"></i></div><p>${profile.rankProgress ?? 0}% до следующего звания</p></div>`);
 }
 function showProfile() {
-  const d = modal("Профиль", `<button class="avatar-button profile-avatar" data-avatar aria-label="Изменить аватарку">${framedAvatar(profile.avatar, activeFrame(profile), levelInfo(profile.xp).level)}</button><div class="profile-emblem ">${rankBadge(profile.rank, "large")}</div><h3>${esc(profile.nick)}</h3>${levelBlock()}<div class="rank-meter"><i style="width:${profile.rankProgress ?? 0}%"></i></div><div class="dialog-actions"><button class="choice" id="rename">Изменить ник</button><button class="choice" id="choose-frame">Рамки</button><button class="choice" id="recover">Восстановить аккаунт</button><button class="choice" id="safety">Игроки и безопасность</button><button class="choice" id="logout">Выйти из аккаунта</button><button class="quiet" id="delete-account">Удалить аккаунт</button><p><button class="quiet" id="privacy">Конфиденциальность</button> · <a href="mailto:votarumshee@gmail.com">Поддержка</a> · <a href="https://symbols-api.votarumshee.com/account-deletion" target="_blank" rel="noopener">Удаление данных</a></p></div><section class="match-history"><h3>История матчей</h3><ol>${profile.history.map((h) => `<li><div><strong>${h.outcome === "win" ? "Победа" : h.outcome === "loss" ? "Поражение" : "Выход"}</strong><span>${esc(h.opponent || "Бот")}${h.level !== void 0 && h.level !== null ? " · " + LEVEL_NAMES[h.level] : ""}</span><small>${h.xp ?? 0} очков</small></div><time>${new Date(h.at).toLocaleDateString("ru-RU")}</time></li>`).join("") || "<li>Здесь появятся результаты партий.</li>"}</ol></section>`);
+  const d = modal("Профиль", `<button class="avatar-button profile-avatar" data-avatar aria-label="Изменить аватарку">${framedAvatar(profile.avatar, activeFrame(profile), levelInfo(profile.xp).level)}</button><div class="profile-emblem ">${rankBadge(profile.rank, "large")}</div><h3>${esc(profile.nick)}</h3>${levelBlock()}<div class="rank-meter"><i style="width:${profile.rankProgress ?? 0}%"></i></div><div class="dialog-actions"><button class="choice" id="rename">Изменить ник</button><button class="choice" id="choose-frame">Рамки</button><button class="choice" id="email-account">${profile.email?"Почта: "+esc(profile.email):"Сохранить аккаунт на почту"}</button><button class="choice" id="recover">Код восстановления</button><button class="choice" id="safety">Игроки и безопасность</button><button class="choice" id="logout">Выйти из аккаунта</button><button class="quiet" id="delete-account">Удалить аккаунт</button><p><button class="quiet" id="privacy">Конфиденциальность</button> · <a href="mailto:votarumshee@gmail.com">Поддержка</a> · <a href="https://symbols-api.votarumshee.com/account-deletion" target="_blank" rel="noopener">Удаление данных</a></p></div><section class="match-history"><h3>История матчей</h3><ol>${profile.history.map((h) => `<li><div><strong>${h.outcome === "win" ? "Победа" : h.outcome === "loss" ? "Поражение" : "Выход"}</strong><span>${esc(h.opponent || "Бот")}${h.level !== void 0 && h.level !== null ? " · " + LEVEL_NAMES[h.level] : ""}</span><small>${h.xp ?? 0} очков</small></div><time>${new Date(h.at).toLocaleDateString("ru-RU")}</time></li>`).join("") || "<li>Здесь появятся результаты партий.</li>"}</ol></section>`);
   d.querySelector("[data-avatar]").onclick = showAvatars;
   d.querySelector("#choose-frame").onclick = showFrames;
   d.querySelector("#rename").onclick = () => showName();
   d.querySelector("#recover").onclick = showRecovery;
+  d.querySelector("#email-account").onclick = ()=>openEmail(true);
   d.querySelector("#safety").onclick = showSafety;
-  d.querySelector("#privacy").onclick = () => modal("Конфиденциальность", "<p>Игра хранит аккаунт, ник, прогресс, инвентарь, историю матчей, предложения рынка, жалобы и блокировки. Эти данные нужны для игры и защиты участников.</p><p>Браузер использует защищённую HttpOnly cookie. Приложение хранит доступ в зашифрованном хранилище устройства. Не передавай код восстановления другим людям.</p><p>Удалить аккаунт можно в профиле. Вопросы о данных: <a href=\"mailto:votarumshee@gmail.com\">votarumshee@gmail.com</a>. Резервные копии сохраняются ограниченное время согласно политике сервера.</p>");
+  d.querySelector("#privacy").onclick = () => modal("Конфиденциальность", "<p>Игра хранит аккаунт, ник, публичный ID, прогресс, инвентарь, историю матчей, предложения рынка, друзей, заявки, личные сообщения, жалобы и блокировки. Подтверждённая почта нужна для входа и видна только владельцу. Эти данные нужны для игры и защиты участников.</p><p>Браузер использует защищённую HttpOnly cookie. Приложение хранит доступ в зашифрованном хранилище устройства. Не передавай код восстановления другим людям.</p><p>Удалить аккаунт можно в профиле. Вопросы о данных: <a href=\"mailto:votarumshee@gmail.com\">votarumshee@gmail.com</a>. Резервные копии сохраняются ограниченное время согласно политике сервера.</p>");
   d.querySelector("#logout").onclick = () => endAccount(false);
   d.querySelector("#delete-account").onclick = () => endAccount(true);
   d.querySelector("[data-level-info]").onclick = showLevels;
 }
 
 function endAccount(deleting) {
-  const d=modal(deleting?"Удалить аккаунт?":"Выйти из аккаунта?", '<p>'+ (deleting?'Игровой прогресс, предметы и данные будут удалены без возможности восстановления.':'Перед выходом сохрани код восстановления: без него нельзя будет вернуться в аккаунт.')+'</p><button class="primary" id="confirm-account-end">'+(deleting?'Удалить навсегда':'Выйти')+'</button>');
+  const d=modal(deleting?"Удалить аккаунт?":"Выйти из аккаунта?", '<p>'+ (deleting?'Игровой прогресс, предметы и данные будут удалены без возможности восстановления.':'Перед выходом подтверди почту или сохрани код восстановления, чтобы вернуться в аккаунт.')+'</p><button class="primary" id="confirm-account-end">'+(deleting?'Удалить навсегда':'Выйти')+'</button>');
   d.querySelector('#confirm-account-end').onclick=()=>act(async()=>{
     await request(deleting?'delete-account':'logout',deleting?{confirm:true}:{});
   });
@@ -381,7 +342,9 @@ function showLevels() {
   }).join("")}</div><details><summary>Пороги первых 300 уровней</summary><ol>${THRESHOLDS.map((n, i) => `<li>Уровень ${i + 1}: ${n}</li>`).join("")}</ol></details>`);
 }
 function showName(first = false) {
-  const d = modal(first ? "Твой ник" : "Изменить ник", `<form><label>Ник<input minlength="2" maxlength="20" value="${esc(profile?.nick || legacy.nick)}" required></label><button class="primary">Сохранить</button></form>`);
+  const d = modal(first ? "Твой ник" : "Изменить ник", `<form><label>Ник<input minlength="2" maxlength="20" value="${esc(profile?.nick || legacy.nick)}" required></label><button class="primary">Сохранить</button></form>${first?'<p>Уже играл? Войди в сохранённый аккаунт.</p><button class="choice" id="name-email-login">Войти по почте</button><button class="quiet" id="name-code-login">Войти по коду восстановления</button>':""}`);
+  d.querySelector("#name-email-login")?.addEventListener("click",()=>openEmail(false));
+  d.querySelector("#name-code-login")?.addEventListener("click",showRecovery);
   d.querySelector("form").onsubmit = (e) => {
     e.preventDefault();
     act(async () => {
@@ -460,7 +423,7 @@ function boardCells(p, own) {
   }).join("");
 }
 function teamHeader(team) {
-  return `<div class="team-header">${game.players.map((p, i) => i % 2 !== team ? "" : `<div class="team-person ${game.actor === i ? "active-person" : ""} ${game.g.kingHp[i] === 0 ? "eliminated" : ""}">${framedAvatar(p.avatar, p.frame, p.level ?? 1)}<div class="team-person-info"><span>${esc(p.nick)}${p.bot ? " · бот" : ""}</span><strong>${game.g.kingHp[i]} HP</strong><small>Уровень ${p.level ?? 1}</small></div></div>`).join("")}</div>`;
+  return `<div class="team-header">${game.players.map((p, i) => i % 2 !== team ? "" : `<div class="team-person ${game.actor === i ? "active-person" : ""} ${game.g.kingHp[i] === 0 ? "eliminated" : ""}">${framedAvatar(p.avatar, p.frame, p.level ?? 1)}<div class="team-person-info"><span>${p.bot?"Бот":p.id===session.id?esc(p.nick):`<button class="quiet opponent-name" data-player-public="${esc(p.publicId??'')}">${esc(p.nick)}</button>`}</span><strong>${game.g.kingHp[i]} HP</strong><small>Уровень ${p.level ?? 1}</small></div></div>`).join("")}</div>`;
 }
 function play() {
   if (!game) return '<section class="v2-page">' + back() + "<p>Партия завершена.</p></section>";
@@ -470,7 +433,7 @@ function play() {
   const remaining = (t) => game.sharedUses ? stock?.[t] ?? 0 : Math.min(stock?.[t] ?? Infinity, profile.inventory[t] ?? 0);
 
   const coach = game.advice;
-  return `<section class="game v2-game"><header class="battle-top"><button class="quiet" id="leave-game">Меню</button><strong>${game.mode === "team" ? "Дуэль 2×2" : game.mode === "trial" ? "Испытание " + (game.level + 1) + "/5" : "Символы"}</strong><div><button class="quiet" id="sound-toggle">Звук: ${soundEnabled() ? "вкл" : "выкл"}</button><button class="quiet" id="zoom">${zoom ? "Уменьшить" : "Увеличить"}</button><button class="quiet" data-rules>Правила</button></div></header><div class="turnbar"><div><h1>${game.status === "done" ? "Партия завершена" : setup ? "Расставляем королей" : "Ходит " + esc(game.players[game.actor].nick)}</h1><div class="hint">${game.status === "done" ? "" : setup ? myTurn ? "Выбери клетку своего крайнего ряда." : "Короля ставит " + esc(game.players[game.actor].nick) : myTurn ? selected ? "Выбери клетку для " + TYPES[selected].name : "Выбери символ внизу." : "Сейчас ход другого участника."}</div></div><span id="battle-clock">${game.started ? ((Date.now() - game.started) / 1e3).toFixed(1) + " с" : ""}</span></div>${game.mode === "trial" ? `<p class="trial-clock">${LEVEL_NAMES[game.level]} · партия ${game.level + 1} из 5</p>` : ""}${game.tutorial ? `<aside class="coach-panel"><strong>Первая партия</strong><p>${setup ? "Поставь короля в нижнем ряду. Затем выбирай символ и клетку. После твоей атаки соперник получает ход для защиты. Уничтожь его короля, сохранив своего." : esc(coach?.text || "Наблюдай за ходом соперника и защищай короля.")}</p>${coach?.move ? '<button class="choice" id="coach-select">Показать ход</button>' : ""}</aside>` : ""}<div class="arena">${teamHeader(1 - view)}<div class="board-scroll"><div class="board unified-board ${zoom ? "zoom" : ""}" style="grid-template-columns:repeat(${game.g.width},1fr)">${boardCells(1 - view, false)}${boardCells(view, true)}</div></div>${teamHeader(view)}</div>${game.status === "done" ? resultPanel() : ""}</section>${game.status !== "done" ? `<footer class="shelf">${setup ? "<p>Короли ставятся в крайних рядах, не в центре.</p>" : selected ? `<div class="selection">${icon(selected)}<strong>${TYPES[selected].name}</strong><button class="quiet" id="cancel-piece">Отмена</button></div>` : `<div class="pieces">${Object.entries(TYPES).filter(([t]) => BASE.includes(t) || (profile.inventory[t] ?? 0) > 0 || game.usedSymbols?.[seat]?.[t]).map(([t, v]) => `<button class="piece" data-piece="${t}" ${!myTurn || !BASE.includes(t) && remaining(t) <= 0 ? "disabled" : ""}>${icon(t)}<strong>${v.name}</strong><span>${BASE.includes(t) ? "∞" : remaining(t)}</span></button>`).join("")}</div>`}</footer>` : ""}`;
+  return `<section class="game v2-game"><header class="battle-top"><button class="quiet" id="leave-game">Меню</button><strong>${game.mode === "team" ? "Дуэль 2×2" : game.mode === "trial" ? "Испытание " + (game.level + 1) + "/5" : "Символы"}</strong><div><button class="quiet" id="sound-toggle">Звук: ${soundEnabled() ? "вкл" : "выкл"}</button><button class="quiet" id="zoom">${zoom ? "Уменьшить" : "Увеличить"}</button><button class="quiet" data-rules>Правила</button>${game.mode!=="local"&&game.status!=="done"?'<button class="choice" id="send-reaction" aria-label="Отправить смайлик">😊</button>':""}</div></header><div class="turnbar"><div><h1>${game.status === "done" ? "Партия завершена" : setup ? "Расставляем королей" : "Ходит " + esc(game.players[game.actor].nick)}</h1><div class="hint">${game.status === "done" ? "" : setup ? myTurn ? "Выбери клетку своего крайнего ряда." : "Короля ставит " + esc(game.players[game.actor].nick) : myTurn ? selected ? "Выбери клетку для " + TYPES[selected].name : "Выбери символ внизу." : "Сейчас ход другого участника."}</div></div><span id="battle-clock">${game.started ? ((Date.now() - game.started) / 1e3).toFixed(1) + " с" : ""}</span></div>${game.mode === "trial" ? `<p class="trial-clock">${LEVEL_NAMES[game.level]} · партия ${game.level + 1} из 5</p>` : ""}${game.tutorial ? `<aside class="coach-panel"><strong>Первая партия</strong><p>${setup ? "Поставь короля в нижнем ряду. Затем выбирай символ и клетку. После твоей атаки соперник получает ход для защиты. Уничтожь его короля, сохранив своего." : esc(coach?.text || "Наблюдай за ходом соперника и защищай короля.")}</p>${coach?.move ? '<button class="choice" id="coach-select">Показать ход</button>' : ""}</aside>` : ""}<div class="arena">${teamHeader(1 - view)}<div class="board-scroll"><div class="board unified-board ${zoom ? "zoom" : ""}" style="grid-template-columns:repeat(${game.g.width},1fr)">${boardCells(1 - view, false)}${boardCells(view, true)}</div></div>${teamHeader(view)}</div>${game.status === "done" ? resultPanel() : ""}</section>${game.status !== "done" ? `<footer class="shelf">${setup ? "<p>Короли ставятся в крайних рядах, не в центре.</p>" : selected ? `<div class="selection">${icon(selected)}<strong>${TYPES[selected].name}</strong><button class="quiet" id="cancel-piece">Отмена</button></div>` : `<div class="pieces">${Object.entries(TYPES).filter(([t]) => BASE.includes(t) || (profile.inventory[t] ?? 0) > 0 || game.usedSymbols?.[seat]?.[t]).map(([t, v]) => `<button class="piece" data-piece="${t}" ${!myTurn || !BASE.includes(t) && remaining(t) <= 0 ? "disabled" : ""}>${icon(t)}<strong>${v.name}</strong><span>${BASE.includes(t) ? "∞" : remaining(t)}</span></button>`).join("")}</div>`}</footer>` : ""}`;
 }
 function resultPanel() {
   const r = game.results?.[session.id];
@@ -526,9 +489,9 @@ async function loadMarket(append = false) {
   nextOffset = d.nextOffset;
 }
 function render() {
-  const skinScroll = app.querySelector(".skin-symbol-tabs")?.scrollLeft ?? 0, cardScroll = app.querySelector(".skins-carousel")?.scrollLeft ?? 0;
   if (!profile) {
-    app.innerHTML = '<section class="v2-page"><h1>Символы</h1><p>' + esc(notice || "Загружаем профиль…") + '</p><button class="choice" id="retry">Повторить</button><button class="quiet" id="recovery-entry">Войти по коду</button></section>';
+    app.innerHTML = '<section class="v2-page"><h1>Символы</h1><button class="choice" id="email-login-entry">Войти по почте</button><p>' + esc(notice || "Загружаем профиль…") + '</p><button class="choice" id="retry">Повторить</button><button class="quiet" id="recovery-entry">Войти по коду</button></section>';
+    app.querySelector('#email-login-entry').onclick=()=>openEmail(false);
     if(storageError){app.querySelector("#retry").textContent="Восстановить доступ к хранилищу";app.querySelector("#retry").onclick=async()=>{if(!native||confirm("Старые данные останутся в резервном файле. Для входа понадобится код восстановления. Продолжить?")){await resetStorage();location.reload();}};}else app.querySelector("#retry").onclick = boot;
     const other=document.createElement("button");other.className="choice";other.textContent="Другие аккаунты";other.onclick=showAccounts;app.querySelector("section").append(other);
     app.querySelector("#recovery-entry").onclick = () => {
@@ -545,10 +508,7 @@ function render() {
     };
     return;
   }
-  app.innerHTML = (notice ? `<div class="v2-notice" role="status">${esc(notice)}</div>` : "") + (page === "home" ? home() : page === "modes" ? modes() : page === "inventory" ? inventory() : page === "market" ? market() : page === "shop" ? shop() : page === "wishes" ? wishesScreen({wishes,sort:wishSort,nextOffset:wishNext,draft:wishDraft}) : page === "quests" ? quests() : page === "upgrades" ? upgrades() : play());
-  const skinTabs = app.querySelector(".skin-symbol-tabs"), skinCards = app.querySelector(".skins-carousel");
-  if (skinTabs) skinTabs.scrollLeft = skinScroll;
-  if (skinCards) skinCards.scrollLeft = cardScroll;
+  app.innerHTML = (notice ? `<div class="v2-notice" role="status">${esc(notice)}</div>` : "") + (page === "home" ? home() : page === "modes" ? modes() : page === "inventory" ? inventory() : page === "market" ? market() : page === "shop" ? shop() : page === "wishes" ? wishesScreen({wishes,sort:wishSort,nextOffset:wishNext,draft:wishDraft}) : page === "ranking" ? leaderboardScreen(ranking) : page === "quests" ? quests() : page === "upgrades" ? upgrades() : play());
   if (game?.status === "done" && page === "game" && game.results?.[session.id]?.rank) {
     const id = game.id;
     setTimeout(() => {
@@ -564,6 +524,7 @@ function render() {
   }
   app.querySelectorAll("[data-nav]").forEach((b) => b.onclick = () => act(async () => {
     page = b.dataset.nav;
+    if(page === "ranking") await loadRanking();
     if (page === "wishes") await loadWishes();
     if (page === "market") {
       filter = null;
@@ -583,6 +544,12 @@ function render() {
     const w=wishes.find(w=>w.id===b.dataset.wishLike);if(!w)return;
     await request('wish-like',{id:w.id,liked:!w.liked});await loadWishes();
   }));
+  app.querySelector('#refresh-ranking')?.addEventListener('click',()=>act(()=>loadRanking()));
+  app.querySelectorAll('[data-player-public]').forEach(b=>b.onclick=()=>b.dataset.playerPublic&&community.player(b.dataset.playerPublic));
+  app.querySelector('#send-reaction')?.addEventListener('click',()=>{
+   const d=modal('Отправить смайлик',`<div class="reaction-picker">${Object.entries(REACTIONS).map(([id,e])=>`<button class="choice" data-reaction="${id}" aria-label="${({cry:'Плачет',laugh:'Смеётся',angry:'Злость',happy:'Радость'})[id]}">${e}</button>`).join('')}</div>`);
+   d.querySelectorAll('[data-reaction]').forEach(b=>b.onclick=()=>act(async()=>{await request('react',{matchId:game.id,emoji:b.dataset.reaction});d.close();}));
+  });
   app.querySelectorAll("[data-avatar]").forEach((b) => b.onclick = showAvatars);
   app.querySelectorAll("[data-rank]").forEach((b) => b.onclick = showRank);
   app.querySelectorAll("[data-profile]").forEach((b) => b.onclick = showProfile);
@@ -603,7 +570,6 @@ function render() {
     skinSymbol = b.dataset.skinSymbol;
     render();
   });
-  app.querySelectorAll("[data-equip-skin]").forEach((b) => b.onclick = () => act(() => request(ownsSkin(profile, skinSymbol, b.dataset.equipSkin) ? "skin" : "buy-skin", { symbol: skinSymbol, skin: b.dataset.equipSkin })));
   app.querySelectorAll("[data-shop-tab]").forEach((b) => b.onclick = () => {
     shopTab = b.dataset.shopTab;
     render();
@@ -775,6 +741,15 @@ function loadProgress(value, label) {
     setTimeout(() => done.remove(), 300);
   }
 }
+async function openEmail(bind){
+ await showEmail({client,modal,bind,onSuccess:async result=>{
+  if(bind){await request('profile');notice='Почта подтверждена. Теперь можно войти с другого устройства.';render();return;}
+  session={id:result.id,...(native?{token:result.token}:{})};await client.useSession(session);
+  const view=await client.bootstrap();
+  if(native)manager.select(manager.restore({...result,profile:{...freshProgress(),nick:view.profile.nick}},undefined));
+  await flushStorage();location.reload();
+ }});
+}
 async function boot() {
   notice = storageError || "";
   loadProgress(10, "Запуск игры");
@@ -844,7 +819,7 @@ function applyView(d) {
     revision = d.revision;
   }
 }
-const client = new Client({ transport, storage: clientStorage, flush: flushStorage, onStatus: showConnection, async onTerminal(kind,id){clientStorage.removeItem('pending:'+id);storage.setItem('symbols-session','null');storage.setItem(STORAGE_KEY,JSON.stringify(freshProgress()));await flushStorage();await client.useSession(null);session=null;profile=null;game=null;location.reload();}, onStorageError: markStorageError, onUnauthorized(){profile=null;game=null;session=null;storage.setItem("symbols-session","null");storage.setItem(STORAGE_KEY,JSON.stringify(freshProgress()));client.useSession(null);notice="Сессия истекла. Войди по коду восстановления или выбери другой аккаунт.";render();}, onChange(d) {
+const client = new Client({ transport, storage: clientStorage, flush: flushStorage, onStatus: showConnection, async onTerminal(kind,id){clientStorage.removeItem('pending:'+id);storage.setItem('symbols-session','null');storage.setItem(STORAGE_KEY,JSON.stringify(freshProgress()));await flushStorage();await client.useSession(null);session=null;profile=null;game=null;location.reload();}, onStorageError: markStorageError, onUnauthorized(){profile=null;game=null;session=null;storage.setItem("symbols-session","null");storage.setItem(STORAGE_KEY,JSON.stringify(freshProgress()));client.useSession(null);notice="Сессия истекла. Войди по почте, коду восстановления или выбери другой аккаунт.";render();}, onChange(d) {
   const old = revision;
   applyView(d);
   if (!busy && profile) {
@@ -856,6 +831,9 @@ const client = new Client({ transport, storage: clientStorage, flush: flushStora
     }
   }
 } });
+const community=communityUI({client,command:request,modal,onInvite:async()=>{await request('profile');page='game';render();}});
+const friendsButton=document.createElement('button');friendsButton.id='friends-launcher';friendsButton.className='choice';friendsButton.textContent='Друзья';friendsButton.hidden=true;friendsButton.onclick=()=>community.open();document.body.append(friendsButton);
+setInterval(()=>{friendsButton.hidden=!profile;if(!profile)community.close();else community.tick(game);},4000);
 client.contentVersion = __CONTENT_VERSION__;
 lifecycle((active) => client.setActive(active), () => {
   const d = document.querySelector("#next-dialog");

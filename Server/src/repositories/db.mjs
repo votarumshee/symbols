@@ -7,7 +7,7 @@ export async function transaction(pool,fn,{readOnly=false}={}){
 }
 export const one=async(c,sql,args=[])=>(await c.query(sql,args)).rows[0]??null;
 export async function lockVaults(c,ids){
- const rows=(await c.query('SELECT * FROM vaults WHERE profile_id=ANY($1::text[]) ORDER BY profile_id FOR UPDATE',[Array.from(new Set(ids))])).rows;
+ const rows=(await c.query('SELECT v.*,p.public_id FROM vaults v JOIN player_directory p ON p.profile_id=v.profile_id WHERE v.profile_id=ANY($1::text[]) ORDER BY v.profile_id FOR UPDATE OF v',[Array.from(new Set(ids))])).rows;
  if(rows.length!==new Set(ids).size)throw Error('Аккаунт недоступен');
  return rows.map(r=>({...r,d:r.data,before:structuredClone(r.data)}));
 }

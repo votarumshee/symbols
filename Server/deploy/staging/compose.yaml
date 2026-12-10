@@ -49,6 +49,9 @@ services:
       TRUST_PROXY: 172.30.51.3
       WEB_ORIGIN: https://symbols-staging.votarumshee.com
       METRICS_TOKEN: ${METRICS_TOKEN:?Required}
+      MAIL_API_KEY: ${MAIL_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_CODE_SECRET: ${MAIL_CODE_SECRET:-}
     volumes: [/var/lib/symbols-staging/avatars:/app/public/avatars]
     networks:
       database: {}

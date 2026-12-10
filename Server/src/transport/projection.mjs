@@ -3,14 +3,14 @@ import {BASE} from '../domain/economy.mjs';
 import {levelInfo} from '../domain/progression.mjs';
 // Explicit allowlists: new internal fields never become public by accident.
 const pick=(o,keys)=>Object.fromEntries(keys.filter(k=>o?.[k]!==undefined).map(k=>[k,structuredClone(o[k])]));
-export function profileView(d){const v=pick(d,['nick','tutorialDone','balanceCents','rubyReserveCents','inventory','xp','rank','rankProgress','trialRun','history','quests','game','ownedSkins','skins','avatar','ownedAvatars','upgrades','frame','cases','lastCaseDrop','levelRewards']);v.balanceCents=String(d.balanceCents);v.level=levelInfo(d.xp);return v;}
+export function profileView(d){const v=pick(d,['nick','email','tutorialDone','balanceCents','rubyReserveCents','inventory','xp','rank','rankProgress','trialRun','history','quests','game','ownedSkins','skins','avatar','ownedAvatars','upgrades','frame','cases','lastCaseDrop','levelRewards']);v.skins={};v.ownedSkins={};v.balanceCents=String(d.balanceCents);v.level=levelInfo(d.xp);return v;}
 export function matchView(s,user,revision){
  if(!s)return null;
  const seats=s.players.flatMap((p,i)=>p.id===user&&!p.bot?[i]:[]);
  if(!seats.length)throw Error('Партия недоступна');
  const v=pick(s,['id','mode','size','capacity','status','created','deadline','code','tutorial','level','started','actor','turnAt','finished','reason','damage','blocks']);
  v.revision=String(revision);v.seats=seats;
- v.players=s.players.map(p=>pick(p,['id','nick','avatar','frame','level','rank','skins','bot']));
+ v.players=s.players.map(p=>({...pick(p,['id','publicId','nick','avatar','frame','level','rank','bot']),skins:{}}));
  v.board=s.g?pick(s.g,['width','rows','height','boards','hp','maxHp','kingHp','kingMax','current','pending','extra','turn','winner']):null;
  v.uses=s.g?Object.fromEntries(seats.map(i=>[i,s.g.playerStocks?.[i]??{}])):{};
  v.result=s.results?.[user]??null;

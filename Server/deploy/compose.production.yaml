@@ -46,6 +46,9 @@ services:
       TRUST_PROXY: 172.30.41.3
       WEB_ORIGIN: ${WEB_ORIGIN:-}
       METRICS_TOKEN: ${METRICS_TOKEN:?Required}
+      MAIL_API_KEY: ${MAIL_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_CODE_SECRET: ${MAIL_CODE_SECRET:-}
     ports: ['127.0.0.1:3000:3000']
     volumes: [/var/lib/symbols/avatars:/app/public/avatars]
     networks:

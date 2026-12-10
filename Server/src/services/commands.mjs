@@ -1,3 +1,4 @@
+import {communityCommand} from './community.mjs';
 import {randomUUID} from 'node:crypto';
 import {transaction,one,lockVaults} from '../repositories/db.mjs';
 import {hash,recoveryCode,eraseAccount} from './accounts.mjs';
@@ -10,8 +11,9 @@ import {requireValue,ApiError} from './errors.mjs';
 import {redeemPromo} from '../domain/promo.mjs';
 import {wishCommand} from './wishes.mjs';
 import {sellSymbol} from './direct-sale.mjs';
+const social=['friend-request','friend-answer','friend-remove','friend-message','lobby-invite','invite-answer','react'];
 const cosmetics=['upgrade','frame','buy-case','open-case','skin','buy-skin','nickname','avatar','buy-avatar'];
-export const commandKinds=[...cosmetics,'promo','sell-symbol','wish','wish-like','start','action','leave','sell','buy','cancel','recovery-code','logout','delete-account','report','block','unblock'];
+export const commandKinds=[...cosmetics,...social,'promo','sell-symbol','wish','wish-like','start','action','leave','sell','buy','cancel','recovery-code','logout','delete-account','report','block','unblock'];
 function canonical(v){if(Array.isArray(v))return v.map(canonical);if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]));return v;}
 export async function command(pool,user,kind,b,key,now=Date.now()){
  requireValue(commandKinds.includes(kind),'Неизвестная команда',404);requireValue(typeof key==='string'&&/^[a-zA-Z0-9_-]{8,80}$/.test(key),'Нужен Idempotency-Key');
@@ -24,7 +26,8 @@ export async function command(pool,user,kind,b,key,now=Date.now()){
   const previous=await one(c,'SELECT * FROM commands WHERE owner=$1 AND key=$2',[user.profile_id,key]);
   if(previous){if(previous.request_hash!==digest)throw new ApiError(409,'IDEMPOTENCY_CONFLICT','Ключ уже использован с другими параметрами');return previous.result;}
   const id=user.profile_id;let result;
-  if(kind==='start')result=await start(c,id,b,key,now);
+  if(social.includes(kind))result=await communityCommand(c,id,kind,b,key,now);
+  else if(kind==='start')result=await start(c,id,b,key,now);
   else if(['action','leave'].includes(kind))result=await move(c,id,kind,b,key,now);
   else if(['sell','buy','cancel'].includes(kind))result=await marketCommand(c,id,kind,b,key,now);
   else if(kind==='sell-symbol')result=await sellSymbol(c,id,b,key,now);
@@ -35,7 +38,7 @@ export async function command(pool,user,kind,b,key,now=Date.now()){
   else if(kind==='logout'){await c.query('UPDATE account_sessions SET revoked=now() WHERE token_hash=$1',[user.token_hash]);await c.query("SELECT pg_notify('symbols_events',$1)",[id]);result={loggedOut:true};}
   else if(kind==='delete-account'){requireValue(b.confirm===true,'Подтверди удаление');return eraseAccount(c,id);}
   else if(kind==='report'){requireValue(typeof b.reason==='string'&&b.reason.trim().length>=3&&b.reason.length<=500,'Причина: 3–500 символов');requireValue(b.target!==id&&await one(c,'SELECT 1 FROM profiles WHERE id=$1',[b.target]),'Игрок недоступен');const reportId=randomUUID();await c.query('INSERT INTO reports(id,owner,target,reason) VALUES($1,$2,$3,$4)',[reportId,id,b.target,b.reason]);result={reportId};}
-  else{requireValue(b.target!==id&&await one(c,'SELECT 1 FROM profiles WHERE id=$1',[b.target]),'Игрок недоступен');await c.query(kind==='block'?'INSERT INTO blocks VALUES($1,$2) ON CONFLICT DO NOTHING':'DELETE FROM blocks WHERE owner=$1 AND target=$2',[id,b.target]);result={blocked:kind==='block'};}
+  else{if(kind==='block')await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[[id,b.target].sort().join(':friend:')]);requireValue(b.target!==id&&await one(c,'SELECT 1 FROM profiles WHERE id=$1',[b.target]),'Игрок недоступен');await c.query(kind==='block'?'INSERT INTO blocks VALUES($1,$2) ON CONFLICT DO NOTHING':'DELETE FROM blocks WHERE owner=$1 AND target=$2',[id,b.target]);if(kind==='block'){await c.query('DELETE FROM friendships WHERE least(sender,recipient)=least($1,$2) AND greatest(sender,recipient)=greatest($1,$2)',[id,b.target]);await c.query("UPDATE lobby_invites SET state='declined' WHERE least(sender,recipient)=least($1,$2) AND greatest(sender,recipient)=greatest($1,$2) AND state='pending'",[id,b.target]);}result={blocked:kind==='block'};}
   result={commandId:key,...result};const stored=kind==='recovery-code'?{commandId:key,code:null,regenerate:true}:result;
   await c.query('INSERT INTO commands(owner,key,kind,request_hash,result) VALUES($1,$2,$3,$4,$5)',[id,key,kind,digest,stored]);return result;
  });

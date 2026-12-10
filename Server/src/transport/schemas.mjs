@@ -4,6 +4,13 @@ const str=(maxLength=128)=>({type:'string',minLength:1,maxLength});
 const obj=properties=>({type:'object',properties,additionalProperties:false});
 const revision={type:'string',pattern:'^[0-9]{1,19}$'};
 export const commandSchemas={
+ 'friend-request':{...obj({publicId:{type:'string',pattern:'^[1-9][0-9]{8}$'}}),required:['publicId']},
+ 'friend-answer':{...obj({target:str(),accept:{type:'boolean'}}),required:['target','accept']},
+ 'friend-remove':{...obj({target:str()}),required:['target']},
+ 'friend-message':{...obj({target:str(),text:str(1000)}),required:['target','text']},
+ 'lobby-invite':{...obj({target:str(),small:{type:'boolean'}}),required:['target']},
+ 'invite-answer':{...obj({id:str(),accept:{type:'boolean'}}),required:['id','accept']},
+ react:{...obj({matchId:str(),emoji:{enum:['cry','laugh','angry','happy']}}),required:['matchId','emoji']},
  promo:{...obj({code:str(40)}),required:['code']},
  'sell-symbol':{...obj({symbol:str(20),quantity:{type:'integer',minimum:1,maximum:100}}),required:['symbol']},
  wish:{...obj({text:{type:'string',minLength:3,maxLength:1000}}),required:['text']},

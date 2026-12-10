@@ -350,6 +350,14 @@
                         "nick": {
                           "type": "string"
                         },
+                        "publicId": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]{8}$"
+                        },
+                        "email": {
+                          "type": "string",
+                          "format": "email"
+                        },
                         "tutorialDone": {
                           "type": "boolean"
                         },
@@ -702,6 +710,10 @@
                                 "properties": {
                                   "id": {
                                     "type": "string"
+                                  },
+                                  "publicId": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]{8}$"
                                   },
                                   "nick": {
                                     "type": "string"
@@ -1218,6 +1230,14 @@
                         "nick": {
                           "type": "string"
                         },
+                        "publicId": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]{8}$"
+                        },
+                        "email": {
+                          "type": "string",
+                          "format": "email"
+                        },
                         "tutorialDone": {
                           "type": "boolean"
                         },
@@ -1458,6 +1478,1608 @@
                       "type": "string",
                       "pattern": "^[0-9]+$",
                       "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency conflict or SNAPSHOT_REQUIRED",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retry"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/leaderboard": {
+      "get": {
+        "operationId": "leaderboard",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "players": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nick": {
+                            "type": "string"
+                          },
+                          "rank": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "index": {
+                                    "type": "integer"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "index",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "xp": {
+                            "type": "integer"
+                          },
+                          "place": {
+                            "type": "string",
+                            "pattern": "^[0-9]+$",
+                            "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nick",
+                          "rank",
+                          "xp",
+                          "place"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "self": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "nick": {
+                              "type": "string"
+                            },
+                            "rank": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "index": {
+                                      "type": "integer"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "index",
+                                    "name"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "xp": {
+                              "type": "integer"
+                            },
+                            "place": {
+                              "type": "string",
+                              "pattern": "^[0-9]+$",
+                              "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "nick",
+                            "rank",
+                            "xp",
+                            "place"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "players",
+                    "self"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency conflict or SNAPSHOT_REQUIRED",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retry"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/community": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "friends": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nick": {
+                            "type": "string"
+                          },
+                          "publicId": {
+                            "type": "string"
+                          },
+                          "sender": {
+                            "type": "string"
+                          },
+                          "recipient": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "pending",
+                              "accepted"
+                            ]
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      }
+                    },
+                    "incoming": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nick": {
+                            "type": "string"
+                          },
+                          "publicId": {
+                            "type": "string"
+                          },
+                          "sender": {
+                            "type": "string"
+                          },
+                          "recipient": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "pending",
+                              "accepted"
+                            ]
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      }
+                    },
+                    "outgoing": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nick": {
+                            "type": "string"
+                          },
+                          "publicId": {
+                            "type": "string"
+                          },
+                          "sender": {
+                            "type": "string"
+                          },
+                          "recipient": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "pending",
+                              "accepted"
+                            ]
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      }
+                    },
+                    "invites": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "sender": {
+                            "type": "string"
+                          },
+                          "recipient": {
+                            "type": "string"
+                          },
+                          "matchId": {
+                            "type": "string"
+                          },
+                          "nick": {
+                            "type": "string"
+                          },
+                          "expires": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency conflict or SNAPSHOT_REQUIRED",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retry"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/players/{publicId}": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "publicId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{8}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "player": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "nick": {
+                          "type": "string"
+                        },
+                        "publicId": {
+                          "type": "string"
+                        },
+                        "rank": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "index": {
+                                  "type": "integer"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "index",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "xp": {
+                          "type": "integer"
+                        },
+                        "avatar": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency conflict or SNAPSHOT_REQUIRED",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retry"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/messages": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "target",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[0-9]+$",
+                            "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                          },
+                          "sender": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "created": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextBefore": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[0-9]+$",
+                          "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency conflict or SNAPSHOT_REQUIRED",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retry"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/reactions": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "matchId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reactions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[0-9]+$",
+                            "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                          },
+                          "sender": {
+                            "type": "string"
+                          },
+                          "nick": {
+                            "type": "string"
+                          },
+                          "emoji": {
+                            "enum": [
+                              "cry",
+                              "laugh",
+                              "angry",
+                              "happy"
+                            ]
+                          },
+                          "created": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency conflict or SNAPSHOT_REQUIRED",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retry"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/account/email/status": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/account/email/request": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 254
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "challengeId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "expiresIn": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency conflict or SNAPSHOT_REQUIRED",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retry"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/account/email/verify": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "challengeId",
+                  "code"
+                ],
+                "properties": {
+                  "challengeId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[0-9]{6}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "token": {
+                      "type": "string"
+                    },
+                    "expiresIn": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency conflict or SNAPSHOT_REQUIRED",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retry"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/account/email/bind/request": {
+      "post": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 254
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "challengeId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "expiresIn": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency conflict or SNAPSHOT_REQUIRED",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retry"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/account/email/bind/verify": {
+      "post": {
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "challengeId",
+                  "code"
+                ],
+                "properties": {
+                  "challengeId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[0-9]{6}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "bound": {
+                      "type": "boolean"
                     }
                   },
                   "required": [],
@@ -1899,6 +3521,10 @@
                             "properties": {
                               "id": {
                                 "type": "string"
+                              },
+                              "publicId": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{8}$"
                               },
                               "nick": {
                                 "type": "string"
@@ -2834,6 +4460,14 @@
                               "nick": {
                                 "type": "string"
                               },
+                              "publicId": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]{8}$"
+                              },
+                              "email": {
+                                "type": "string",
+                                "format": "email"
+                              },
                               "tutorialDone": {
                                 "type": "boolean"
                               },
@@ -3191,6 +4825,10 @@
                                               "properties": {
                                                 "id": {
                                                   "type": "string"
+                                                },
+                                                "publicId": {
+                                                  "type": "string",
+                                                  "pattern": "^[1-9][0-9]{8}$"
                                                 },
                                                 "nick": {
                                                   "type": "string"
@@ -3700,6 +5338,10 @@
                                           "properties": {
                                             "id": {
                                               "type": "string"
+                                            },
+                                            "publicId": {
+                                              "type": "string",
+                                              "pattern": "^[1-9][0-9]{8}$"
                                             },
                                             "nick": {
                                               "type": "string"
@@ -4345,6 +5987,1802 @@
         }
       }
     },
+    "/api/v3/commands/friend-request": {
+      "post": {
+        "operationId": "command_friend_request",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Atomic command. See compatibility.md for retry semantics; profile and game updates arrive through events.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{8,80}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "publicId": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{8}$"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "publicId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "commandId": {
+                      "type": "string"
+                    },
+                    "matchId": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "listingId": {
+                      "type": "string"
+                    },
+                    "listingIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "drop": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "code": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "regenerate": {
+                      "type": "boolean"
+                    },
+                    "loggedOut": {
+                      "type": "boolean"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "reportId": {
+                      "type": "string"
+                    },
+                    "blocked": {
+                      "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
+                    "wishId": {
+                      "type": "string"
+                    },
+                    "liked": {
+                      "type": "boolean"
+                    },
+                    "promo": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    },
+                    "rubies": {
+                      "type": "string",
+                      "pattern": "^[0-9]{1,80}$",
+                      "description": "Exact whole rubies granted by a promo; may exceed the legacy wallet range."
+                    },
+                    "symbol": {
+                      "type": "string"
+                    },
+                    "creditedCents": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency conflict or SNAPSHOT_REQUIRED",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retry"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/commands/friend-answer": {
+      "post": {
+        "operationId": "command_friend_answer",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Atomic command. See compatibility.md for retry semantics; profile and game updates arrive through events.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{8,80}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "accept": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "target",
+                  "accept"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "commandId": {
+                      "type": "string"
+                    },
+                    "matchId": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "listingId": {
+                      "type": "string"
+                    },
+                    "listingIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "drop": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "code": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "regenerate": {
+                      "type": "boolean"
+                    },
+                    "loggedOut": {
+                      "type": "boolean"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "reportId": {
+                      "type": "string"
+                    },
+                    "blocked": {
+                      "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
+                    "wishId": {
+                      "type": "string"
+                    },
+                    "liked": {
+                      "type": "boolean"
+                    },
+                    "promo": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    },
+                    "rubies": {
+                      "type": "string",
+                      "pattern": "^[0-9]{1,80}$",
+                      "description": "Exact whole rubies granted by a promo; may exceed the legacy wallet range."
+                    },
+                    "symbol": {
+                      "type": "string"
+                    },
+                    "creditedCents": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency conflict or SNAPSHOT_REQUIRED",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retry"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/commands/friend-remove": {
+      "post": {
+        "operationId": "command_friend_remove",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Atomic command. See compatibility.md for retry semantics; profile and game updates arrive through events.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{8,80}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "target"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "commandId": {
+                      "type": "string"
+                    },
+                    "matchId": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "listingId": {
+                      "type": "string"
+                    },
+                    "listingIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "drop": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "code": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "regenerate": {
+                      "type": "boolean"
+                    },
+                    "loggedOut": {
+                      "type": "boolean"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "reportId": {
+                      "type": "string"
+                    },
+                    "blocked": {
+                      "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
+                    "wishId": {
+                      "type": "string"
+                    },
+                    "liked": {
+                      "type": "boolean"
+                    },
+                    "promo": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    },
+                    "rubies": {
+                      "type": "string",
+                      "pattern": "^[0-9]{1,80}$",
+                      "description": "Exact whole rubies granted by a promo; may exceed the legacy wallet range."
+                    },
+                    "symbol": {
+                      "type": "string"
+                    },
+                    "creditedCents": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency conflict or SNAPSHOT_REQUIRED",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retry"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/commands/friend-message": {
+      "post": {
+        "operationId": "command_friend_message",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Atomic command. See compatibility.md for retry semantics; profile and game updates arrive through events.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{8,80}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "target",
+                  "text"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "commandId": {
+                      "type": "string"
+                    },
+                    "matchId": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "listingId": {
+                      "type": "string"
+                    },
+                    "listingIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "drop": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "code": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "regenerate": {
+                      "type": "boolean"
+                    },
+                    "loggedOut": {
+                      "type": "boolean"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "reportId": {
+                      "type": "string"
+                    },
+                    "blocked": {
+                      "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
+                    "wishId": {
+                      "type": "string"
+                    },
+                    "liked": {
+                      "type": "boolean"
+                    },
+                    "promo": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    },
+                    "rubies": {
+                      "type": "string",
+                      "pattern": "^[0-9]{1,80}$",
+                      "description": "Exact whole rubies granted by a promo; may exceed the legacy wallet range."
+                    },
+                    "symbol": {
+                      "type": "string"
+                    },
+                    "creditedCents": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency conflict or SNAPSHOT_REQUIRED",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retry"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/commands/lobby-invite": {
+      "post": {
+        "operationId": "command_lobby_invite",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Atomic command. See compatibility.md for retry semantics; profile and game updates arrive through events.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{8,80}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "small": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "target"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "commandId": {
+                      "type": "string"
+                    },
+                    "matchId": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "listingId": {
+                      "type": "string"
+                    },
+                    "listingIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "drop": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "code": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "regenerate": {
+                      "type": "boolean"
+                    },
+                    "loggedOut": {
+                      "type": "boolean"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "reportId": {
+                      "type": "string"
+                    },
+                    "blocked": {
+                      "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
+                    "wishId": {
+                      "type": "string"
+                    },
+                    "liked": {
+                      "type": "boolean"
+                    },
+                    "promo": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    },
+                    "rubies": {
+                      "type": "string",
+                      "pattern": "^[0-9]{1,80}$",
+                      "description": "Exact whole rubies granted by a promo; may exceed the legacy wallet range."
+                    },
+                    "symbol": {
+                      "type": "string"
+                    },
+                    "creditedCents": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency conflict or SNAPSHOT_REQUIRED",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retry"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/commands/invite-answer": {
+      "post": {
+        "operationId": "command_invite_answer",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Atomic command. See compatibility.md for retry semantics; profile and game updates arrive through events.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{8,80}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "accept": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "accept"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "commandId": {
+                      "type": "string"
+                    },
+                    "matchId": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "listingId": {
+                      "type": "string"
+                    },
+                    "listingIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "drop": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "code": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "regenerate": {
+                      "type": "boolean"
+                    },
+                    "loggedOut": {
+                      "type": "boolean"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "reportId": {
+                      "type": "string"
+                    },
+                    "blocked": {
+                      "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
+                    "wishId": {
+                      "type": "string"
+                    },
+                    "liked": {
+                      "type": "boolean"
+                    },
+                    "promo": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    },
+                    "rubies": {
+                      "type": "string",
+                      "pattern": "^[0-9]{1,80}$",
+                      "description": "Exact whole rubies granted by a promo; may exceed the legacy wallet range."
+                    },
+                    "symbol": {
+                      "type": "string"
+                    },
+                    "creditedCents": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency conflict or SNAPSHOT_REQUIRED",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retry"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/commands/react": {
+      "post": {
+        "operationId": "command_react",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Atomic command. See compatibility.md for retry semantics; profile and game updates arrive through events.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{8,80}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "matchId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "emoji": {
+                    "enum": [
+                      "cry",
+                      "laugh",
+                      "angry",
+                      "happy"
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "matchId",
+                  "emoji"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "commandId": {
+                      "type": "string"
+                    },
+                    "matchId": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "listingId": {
+                      "type": "string"
+                    },
+                    "listingIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "drop": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "code": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "regenerate": {
+                      "type": "boolean"
+                    },
+                    "loggedOut": {
+                      "type": "boolean"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "reportId": {
+                      "type": "string"
+                    },
+                    "blocked": {
+                      "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
+                    "wishId": {
+                      "type": "string"
+                    },
+                    "liked": {
+                      "type": "boolean"
+                    },
+                    "promo": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    },
+                    "rubies": {
+                      "type": "string",
+                      "pattern": "^[0-9]{1,80}$",
+                      "description": "Exact whole rubies granted by a promo; may exceed the legacy wallet range."
+                    },
+                    "symbol": {
+                      "type": "string"
+                    },
+                    "creditedCents": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency conflict or SNAPSHOT_REQUIRED",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retry"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v3/commands/promo": {
       "post": {
         "operationId": "command_promo",
@@ -4451,6 +7889,22 @@
                     },
                     "blocked": {
                       "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
                     },
                     "wishId": {
                       "type": "string"
@@ -4694,6 +8148,22 @@
                     "blocked": {
                       "type": "boolean"
                     },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
                     "wishId": {
                       "type": "string"
                     },
@@ -4930,6 +8400,22 @@
                     },
                     "blocked": {
                       "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
                     },
                     "wishId": {
                       "type": "string"
@@ -5171,6 +8657,22 @@
                     },
                     "blocked": {
                       "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
                     },
                     "wishId": {
                       "type": "string"
@@ -5418,6 +8920,22 @@
                     },
                     "blocked": {
                       "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
                     },
                     "wishId": {
                       "type": "string"
@@ -5718,6 +9236,22 @@
                     "blocked": {
                       "type": "boolean"
                     },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
                     "wishId": {
                       "type": "string"
                     },
@@ -5959,6 +9493,22 @@
                     },
                     "blocked": {
                       "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
                     },
                     "wishId": {
                       "type": "string"
@@ -6212,6 +9762,22 @@
                     "blocked": {
                       "type": "boolean"
                     },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
                     "wishId": {
                       "type": "string"
                     },
@@ -6449,6 +10015,22 @@
                     "blocked": {
                       "type": "boolean"
                     },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
                     "wishId": {
                       "type": "string"
                     },
@@ -6685,6 +10267,22 @@
                     },
                     "blocked": {
                       "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
                     },
                     "wishId": {
                       "type": "string"
@@ -6932,6 +10530,22 @@
                     "blocked": {
                       "type": "boolean"
                     },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
                     "wishId": {
                       "type": "string"
                     },
@@ -7176,6 +10790,22 @@
                     "blocked": {
                       "type": "boolean"
                     },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
                     "wishId": {
                       "type": "string"
                     },
@@ -7412,6 +11042,22 @@
                     },
                     "blocked": {
                       "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
                     },
                     "wishId": {
                       "type": "string"
@@ -7650,6 +11296,22 @@
                     "blocked": {
                       "type": "boolean"
                     },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
                     "wishId": {
                       "type": "string"
                     },
@@ -7886,6 +11548,22 @@
                     },
                     "blocked": {
                       "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
                     },
                     "wishId": {
                       "type": "string"
@@ -8130,6 +11808,22 @@
                     "blocked": {
                       "type": "boolean"
                     },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
                     "wishId": {
                       "type": "string"
                     },
@@ -8373,6 +12067,22 @@
                     "blocked": {
                       "type": "boolean"
                     },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
                     "wishId": {
                       "type": "string"
                     },
@@ -8609,6 +12319,22 @@
                     },
                     "blocked": {
                       "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
                     },
                     "wishId": {
                       "type": "string"
@@ -8847,6 +12573,22 @@
                     "blocked": {
                       "type": "boolean"
                     },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
                     "wishId": {
                       "type": "string"
                     },
@@ -9075,6 +12817,22 @@
                     "blocked": {
                       "type": "boolean"
                     },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
                     "wishId": {
                       "type": "string"
                     },
@@ -9302,6 +13060,22 @@
                     },
                     "blocked": {
                       "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
                     },
                     "wishId": {
                       "type": "string"
@@ -9537,6 +13311,22 @@
                     },
                     "blocked": {
                       "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
                     },
                     "wishId": {
                       "type": "string"
@@ -9781,6 +13571,22 @@
                     "blocked": {
                       "type": "boolean"
                     },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
                     "wishId": {
                       "type": "string"
                     },
@@ -10017,6 +13823,22 @@
                     },
                     "blocked": {
                       "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
                     },
                     "wishId": {
                       "type": "string"
@@ -10255,6 +14077,22 @@
                     "blocked": {
                       "type": "boolean"
                     },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
                     "wishId": {
                       "type": "string"
                     },
@@ -10427,6 +14265,14 @@
         "properties": {
           "nick": {
             "type": "string"
+          },
+          "publicId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{8}$"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
           },
           "tutorialDone": {
             "type": "boolean"
@@ -10778,6 +14624,10 @@
               "properties": {
                 "id": {
                   "type": "string"
+                },
+                "publicId": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{8}$"
                 },
                 "nick": {
                   "type": "string"
@@ -11183,6 +15033,14 @@
               "nick": {
                 "type": "string"
               },
+              "publicId": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{8}$"
+              },
+              "email": {
+                "type": "string",
+                "format": "email"
+              },
               "tutorialDone": {
                 "type": "boolean"
               },
@@ -11535,6 +15393,10 @@
                       "properties": {
                         "id": {
                           "type": "string"
+                        },
+                        "publicId": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]{8}$"
                         },
                         "nick": {
                           "type": "string"
@@ -11963,6 +15825,14 @@
               "nick": {
                 "type": "string"
               },
+              "publicId": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{8}$"
+              },
+              "email": {
+                "type": "string",
+                "format": "email"
+              },
               "tutorialDone": {
                 "type": "boolean"
               },
@@ -12320,6 +16190,10 @@
                               "properties": {
                                 "id": {
                                   "type": "string"
+                                },
+                                "publicId": {
+                                  "type": "string",
+                                  "pattern": "^[1-9][0-9]{8}$"
                                 },
                                 "nick": {
                                   "type": "string"
@@ -12830,6 +16704,10 @@
                             "id": {
                               "type": "string"
                             },
+                            "publicId": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]{8}$"
+                            },
                             "nick": {
                               "type": "string"
                             },
@@ -13273,6 +17151,14 @@
                     "nick": {
                       "type": "string"
                     },
+                    "publicId": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{8}$"
+                    },
+                    "email": {
+                      "type": "string",
+                      "format": "email"
+                    },
                     "tutorialDone": {
                       "type": "boolean"
                     },
@@ -13630,6 +17516,10 @@
                                     "properties": {
                                       "id": {
                                         "type": "string"
+                                      },
+                                      "publicId": {
+                                        "type": "string",
+                                        "pattern": "^[1-9][0-9]{8}$"
                                       },
                                       "nick": {
                                         "type": "string"
@@ -14139,6 +18029,10 @@
                                 "properties": {
                                   "id": {
                                     "type": "string"
+                                  },
+                                  "publicId": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]{8}$"
                                   },
                                   "nick": {
                                     "type": "string"

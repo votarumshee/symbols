@@ -15,7 +15,7 @@ const recovery=await req(users[0],"commands/recovery-code",{});
 const recovered=await ctx.request.post(webOrigin+"/api/web/v3/account/recover",{headers:{Origin:webOrigin},data:{code:recovery.code}});assert.equal(recovered.status(),200);cookieActive=true;
 const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
 const ready=()=>p.waitForFunction(()=>document.querySelector('#app').dataset.busy!=='true');
-const click=async s=>{await ready();await p.locator(s).first().click();};
+const click=async s=>{await ready();await p.locator(s).first().click();await ready();};
 const cell=(side,i)=>`[data-side="${side}"][data-index="${i}"]`;
 const snap=()=>req(users[0],'bootstrap');
 const screenshot=name=>p.screenshot({path:'artifacts/'+name+'.png'});
@@ -28,12 +28,12 @@ try {
  await click('#market-back');await click('[data-nav="home"]');await click('[data-nav="shop"]');await click('[data-case]');
  await click('#buy-case');await p.waitForFunction(()=>Number(document.querySelector('#case-owned')?.textContent)>0);
  await click('#open-case');await p.locator('.case-win').waitFor();assert((await snap()).profile.lastCaseDrop);await screenshot('browser-case-result');
- await click('#next-dialog [data-close]');await click('[data-nav="home"]');await click('[data-nav="modes"]');await click('[data-start="team"]');
+ await click('#next-dialog [data-close]');await click('[data-nav="home"]');await click('[data-nav="modes"]');await Promise.all([p.waitForResponse(r=>r.url().endsWith('/commands/start')&&r.request().method()==='POST'&&r.status()===200),click('[data-start="team"]')]);
  for(const u of users.slice(1))await req(u,'commands/start',{mode:'team',small:true});
- await p.locator(cell(0,65)).waitFor();await click(cell(0,65));await ready();
+ await p.locator(cell(0,65)).waitFor();await Promise.all([p.waitForResponse(r=>r.url().endsWith('/commands/action')&&r.request().method()==='POST'&&r.status()===200),click(cell(0,65))]);await p.locator(cell(0,65)+'[data-symbol="king"]').waitFor();await ready();
  for(let seat=1;seat<4;seat++){const s=await req(users[seat],'bootstrap');assert.equal(s.match.actor,seat);await req(users[seat],'commands/action',{matchId:s.match.id,revision:s.match.revision,action:{type:'king',index:seat>=2?66:65}});}
  await p.locator(cell(0,66)+'[data-symbol="king"]').waitFor();
- await click('[data-piece="arrow"]');await click(cell(0,2));await click('[data-direction="0"]');await ready();
+ await click('[data-piece="arrow"]');await click(cell(0,2));await Promise.all([p.waitForResponse(r=>r.url().endsWith('/commands/action')&&r.request().method()==='POST'&&r.status()===200),click('[data-direction="0"]')]);await p.locator(cell(0,2)+'[data-symbol="arrow"]').waitFor();await ready();
  let s=await req(users[1],'bootstrap');assert.equal(s.match.actor,1);await req(users[1],'commands/action',{matchId:s.match.id,revision:s.match.revision,action:{type:'smile',index:3}});
  await p.locator(cell(1,3)+'[data-symbol="smile"]').waitFor();await screenshot('browser-team');
  // Idle menus have no repeated bootstrap/profile polling.
