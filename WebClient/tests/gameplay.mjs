@@ -14,7 +14,7 @@ const errors=[],checks=[],peers=[];let id;
 page.on('pageerror',e=>errors.push(e.message));
 const screenshot=async name=>{await page.screenshot({path:fileURLToPath(new URL(name+'.png',out)),fullPage:true});return name+'.png';};
 const ready=()=>page.waitForFunction(()=>document.querySelector('#app')?.dataset.busy!=='true');
-const click=async selector=>{await ready();await page.locator(selector).first().click();};
+const click=async selector=>{await ready();await page.locator(selector).first().click();await ready();};
 const cell=(side,index)=>`[data-side="${side}"][data-index="${index}"]`;
 const symbol=(side,index,type)=>page.locator(cell(side,index)+`[data-symbol="${type}"]`).waitFor();
 async function snap(){return page.evaluate(async id=>{const r=await fetch('/api/web/v3/bootstrap',{headers:{'X-Symbols-Account':id}});if(!r.ok)throw Error('Snapshot HTTP '+r.status);return r.json();},id);}
