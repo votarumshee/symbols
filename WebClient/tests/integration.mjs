@@ -33,7 +33,7 @@ try {
  await p.locator(cell(0,65)).waitFor();await click(cell(0,65));await ready();
  for(let seat=1;seat<4;seat++){const s=await req(users[seat],'bootstrap');assert.equal(s.match.actor,seat);await req(users[seat],'commands/action',{matchId:s.match.id,revision:s.match.revision,action:{type:'king',index:seat>=2?66:65}});}
  await p.locator(cell(0,66)+'[data-symbol="king"]').waitFor();
- await click('[data-piece="arrow"]');await click(cell(0,2));await click('[data-direction="0"]');await ready();
+ await click('[data-piece="arrow"]');await click(cell(0,2));await Promise.all([p.waitForResponse(r=>r.url().endsWith('/commands/action')&&r.request().method()==='POST'&&r.status()===200),click('[data-direction="0"]')]);await p.locator(cell(0,2)+'[data-symbol="arrow"]').waitFor();await ready();
  let s=await req(users[1],'bootstrap');assert.equal(s.match.actor,1);await req(users[1],'commands/action',{matchId:s.match.id,revision:s.match.revision,action:{type:'smile',index:3}});
  await p.locator(cell(1,3)+'[data-symbol="smile"]').waitFor();await screenshot('browser-team');
  // Idle menus have no repeated bootstrap/profile polling.

@@ -1,5 +1,5 @@
 import fs from 'node:fs/promises';import {spawn} from 'node:child_process';import {fileURLToPath} from 'node:url';
-import pg from '../../Server/node_modules/pg/lib/index.js';import {migrate} from '../../Server/scripts/migrate.mjs';import {seed} from '../../Server/scripts/seed.mjs';import {buildApp} from '../../Server/src/app.mjs';
+import pg from '../../Server/node_modules/pg/lib/index.js';import {createPool} from '../../Server/src/repositories/db.mjs';import {migrate} from '../../Server/scripts/migrate.mjs';import {seed} from '../../Server/scripts/seed.mjs';import {buildApp} from '../../Server/src/app.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url)),adminUrl=process.env.TEST_DATABASE_URL??'postgres://symbols_test@127.0.0.1:5457/postgres';
 if(!['localhost','127.0.0.1'].includes(new URL(adminUrl).hostname))throw Error('E2E requires a local disposable database');
 const admin=new pg.Pool({connectionString:adminUrl}),name='symbols_web_e2e_'+Date.now(),url=new URL(adminUrl);url.pathname='/'+name;
@@ -8,7 +8,7 @@ const selectedTests=process.argv.length>2?process.argv.slice(2):(process.env.SYM
 if(selectedTests.some(t=>!['browser','integration','recovery','cosmetics','gameplay','community'].includes(t)))throw Error('Unknown E2E suite');
 let pool,app,web;const run=(script,env)=>new Promise((resolve,reject)=>{const c=spawn(process.execPath,[script],{cwd:root,env:{...process.env,...env},stdio:'inherit'});c.once('error',reject);c.once('exit',code=>code===0?resolve():reject(Error(script+' failed: '+code)));});
 try{
- await admin.query('CREATE DATABASE '+name);await migrate(url.href);pool=new pg.Pool({connectionString:url.href});await seed(pool);
+ await admin.query('CREATE DATABASE '+name);await migrate(url.href);pool=createPool({databaseUrl:url.href});await seed(pool);
  await fs.mkdir(new URL('../artifacts/transition/',import.meta.url),{recursive:true});
  const mailbox=fileURLToPath(new URL('../artifacts/transition/email-mailbox.json',import.meta.url));
  await fs.writeFile(mailbox,'{}');
