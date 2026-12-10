@@ -4632,7 +4632,7 @@
       "category": "avatarBundle",
       "key": "thunderlion",
       "payload": {
-        "priceCents": 50000,
+        "priceCents": 10000,
         "symbol": "arrowx2",
         "quantity": 5
       }
@@ -4641,7 +4641,7 @@
       "category": "avatarBundle",
       "key": "firec",
       "payload": {
-        "priceCents": 100000,
+        "priceCents": 20000,
         "symbol": "inspect",
         "quantity": 1
       }
