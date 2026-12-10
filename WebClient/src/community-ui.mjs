@@ -4,10 +4,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 export function communityUI({client,command,modal,onInvite}){
  let panel=null,data=null,tab='friends',peer=null,chat=[],before=null,polling=false,error='',draft='',query='',lastReaction='0',reactionMatch=null;
  const get=async path=>{const c=client.context(),r=await client.request(path,undefined,undefined,undefined,c);client.assertCurrent(c);return r;};
- const run=fn=>async()=>{if(polling)return;polling=true;error='';try{await fn();}catch(e){error=e.message;}finally{polling=false;draw();}};
+ let work=Promise.resolve();
+ const serial=fn=>{const task=work.then(fn);work=task.catch(()=>{});return task;};
+ const run=fn=>()=>{const context=client.context();return serial(async()=>{polling=true;error='';try{client.assertCurrent(context);await fn();}catch(e){error=e.message;}finally{polling=false;draw();}});};
  const entry=p=>`<button class="choice friend-entry" data-chat="${esc(p.id)}"><strong>${esc(p.nick)}</strong><small>ID ${esc(p.publicId)}</small></button>`;
  function draw(){
   if(!panel)return;
+  panel.setAttribute('aria-busy',String(polling));
   const active=panel.contains(document.activeElement)?document.activeElement?.id:null;
   const scroll=panel.querySelector('.friend-chat')?.scrollTop;
   panel.innerHTML=`<header><strong>${peer?'Чат: '+esc(peer.nick):'Твои друзья'}</strong><button class="quiet" id="friends-close" aria-label="Закрыть друзей">✕</button></header>
@@ -54,8 +57,10 @@ export function communityUI({client,command,modal,onInvite}){
   async open(){if(!panel){panel=document.createElement('aside');panel.id='community-panel';panel.setAttribute('aria-label','Друзья и заявки');document.body.append(panel);}await run(refresh)();},
   async player(publicId){try{await showPlayer((await get('players/'+encodeURIComponent(publicId))).player);}catch(e){modal('Игрок',`<p>${esc(e.message)}</p>`);}},
   async tick(game){
-   if(polling||document.hidden||!client.session)return;polling=true;
+   if(polling||document.hidden||!client.session)return;
+   const context=client.context();return serial(async()=>{polling=true;
    try{
+    client.assertCurrent(context);
     if(panel){await refresh();draw();}
     if(game&&['setup','play'].includes(game.status)&&game.mode!=='local'){
      if(reactionMatch!==game.id){lastReaction='0';reactionMatch=game.id;}
@@ -65,7 +70,8 @@ export function communityUI({client,command,modal,onInvite}){
       if(reaction.sender!==client.session.id){const el=document.createElement('div');el.className='reaction-toast';el.setAttribute('role','status');el.textContent=reaction.nick+' отправляет тебе '+(REACTIONS[reaction.emoji]??'');document.body.append(el);setTimeout(()=>el.remove(),4000);}
      }}
     }
-   }catch(e){if(panel){error=e.message;draw();}}finally{polling=false;}
+   }catch(e){if(panel){error=e.message;draw();}}finally{polling=false;panel?.setAttribute('aria-busy','false');}
+   });
   }
  };
 }

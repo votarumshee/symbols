@@ -13,7 +13,12 @@ try{
  await click(a,'[data-profile]');await click(a,'#email-account');await a.locator('#account-email').fill('community-alice@example.test');await click(a,'#email-form button.primary');await a.locator('#email-code').fill(await code('community-alice@example.test'));await click(a,'#email-form button.primary');await a.locator('#next-dialog').waitFor({state:'hidden'});
  await click(a,'#friends-launcher');await a.locator('#friend-id').fill(bid);await click(a,'#friend-search button');await click(a,'#request-friend');await a.locator('#player-status').filter({hasText:'Заявка отправлена'}).waitFor();await click(a,'#next-dialog [data-close]');
  await click(b,'#friends-launcher');await click(b,'[data-friends-tab="requests"]');await click(b,'[data-friend-accept]');await click(b,'[data-friends-tab="friends"]');await click(b,'[data-chat]');
- await click(a,'#friends-refresh');await click(a,'[data-chat]');await a.locator('#friend-message').fill('<img src=x onerror=alert(1)> Привет!');await click(a,'#friend-message-form button');await b.locator('.friend-chat').getByText('<img src=x onerror=alert(1)> Привет!',{exact:true}).waitFor();assert.equal(await b.locator('.friend-chat img').count(),0);
+ await click(a,'#friends-refresh');await a.locator('[data-chat]').waitFor();
+ // A tap during a delayed background refresh must run after it, never disappear.
+ let release,entered;const gate=new Promise(r=>release=r),arrived=new Promise(r=>entered=r);
+ const delayed=async route=>{entered();await gate;await route.continue();};await a.route('**/api/web/v3/community',delayed);
+ await click(a,'#friends-refresh');await arrived;await click(a,'[data-chat]');release();await a.locator('#friend-message').waitFor();await a.unroute('**/api/web/v3/community',delayed);
+ await a.locator('#friend-message').fill('<img src=x onerror=alert(1)> Привет!');await click(a,'#friend-message-form button');await b.locator('.friend-chat').getByText('<img src=x onerror=alert(1)> Привет!',{exact:true}).waitFor();assert.equal(await b.locator('.friend-chat img').count(),0);
  await b.locator('#friend-message').fill('Привет, друг!');await click(b,'#friend-message-form button');await a.locator('.friend-chat').getByText('Привет, друг!',{exact:true}).waitFor();
  console.log('Community chat passed');await click(a,'#invite-friend');await a.getByText('Комната для друга',{exact:true}).waitFor();await click(b,'#friends-back');await b.locator('[data-invite-accept]').waitFor();await click(b,'[data-invite-accept]');await b.locator('#app .game').waitFor();
  assert.equal(await a.locator('[data-player-public="'+bid+'"]').count(),1);await click(a,'[data-player-public="'+bid+'"]');await a.locator('#report-peer').waitFor();await click(a,'#next-dialog [data-close]');
