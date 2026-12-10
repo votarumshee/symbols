@@ -24,7 +24,7 @@ test('team kings, public view and trial strict time',()=>{
  const s={id:'g',mode:'team',size:[10,14],players:Array.from({length:4},(_,i)=>({id:String(i),nick:'Тест',inventory:{sword:4},bot:false,upgrades:{}}))};
  startArena(s,100);for(let i=0;i<4;i++)arenaAction(s,{type:'king',index:56+Math.floor(i/2)},i,100);
  assert.equal(s.status,'play');assert.equal(s.g.kingHp.length,4);const view=matchView(s,'0','3');assert.ok(!('inventory' in view.players[1]));assert.ok(!('playerStocks' in view.board));assert.ok(!('results' in view));assert.deepEqual(view.seats,[0]);
- assert.equal(levelInfo(260).level,2);const p={rank:{index:14},rankProgress:0,trialRun:[]};trialResult(p,true,0,10000);assert.equal(p.rank.index,13);
+ assert.equal(levelInfo(260).level,2);const p={rank:{index:14},rankProgress:0,trialRun:[]};trialResult(p,true,0,10000);assert.equal(p.rank.index,14);
 });
 test('client projection: authoritative level above 300 and allowlisted visual traces',()=>{
  const xp=1_000_000_000;

@@ -1,3 +1,4 @@
+import {leaderboardScreen} from './leaderboard.mjs';
 import { clientStorage, flushStorage, transport, lifecycle, native, storageError, resetStorage, markStorageError, minimizeApp } from "./platform.mjs";
 import { Client } from "./client.mjs";
 import { hasSymbol, symbolName, upgradeInfo, maxUpgrade } from "./upgrades.mjs";
@@ -19,6 +20,8 @@ import { boostVisuals, lightning } from "./boost-visuals.mjs";
 import { animateShots, soundEnabled, toggleSound } from "./effects.mjs";
 import { tutorialAdvice } from "./tutorial.mjs";
 import { wishesScreen } from "./wishes.mjs";
+let ranking = null;
+async function loadRanking(){const c=client.context();const board=await client.request('leaderboard',undefined,undefined,undefined,c);client.assertCurrent(c);ranking=board;}
 const app = document.querySelector("#app"), manager = safeManager(), storage = manager.storage;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 function safeManager(){try{return accounts(clientStorage);}catch{markStorageError();const m=new Map();return accounts({getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)});}}
@@ -132,10 +135,10 @@ function top() {
   return `<header class="v2-top"><button class="rank-corner " data-rank><span>${esc(profile.rank?.name || "Без звания")}</span>${profile.rank ? rankBadge(profile.rank) : '<span class="empty-emblem">◇</span>'}<small>${esc(profile.nick)}</small></button>${levelBlock()}<button class="avatar-button" data-profile aria-label="Открыть профиль">${framedAvatar(profile.avatar, activeFrame(profile), levelInfo(profile.xp).level)}</button><div class="wallet"><span class="wallet-amount">${money(walletTotal(profile))}</span><small>рубинов</small></div></header>`;
 }
 function home() {
-  return `<section class="hub">${top()}<div class="hub-title"><div class="menu-art"><div class="symbol-tile">${icon("arrow")}</div><div class="symbol-tile">${icon("king")}</div><div class="symbol-tile">${icon("smile")}</div></div><h1>Символы</h1></div><div class="hub-main"><button class="primary" data-nav="modes">Играть</button><button class="choice" data-profile>Профиль</button><button class="choice" data-nav="inventory">Инвентарь</button><button class="primary change-button" data-nav="wishes">Изменить</button></div><div class="upgrade-entry"><button class="primary" data-nav="upgrades">Улучшить</button></div><nav class="hub-bottom"><button class="quiet" data-nav="market">Рынок</button><button class="quiet" data-nav="shop">Магазин</button><button class="quiet" data-nav="quests">Задания</button><button class="quiet" data-promo>Промокод</button><button class="quiet" data-accounts>Аккаунты</button><button class="quiet" data-rules>Правила</button></nav></section>`;
+  return `<section class="hub">${top()}<div class="hub-title"><div class="menu-art"><div class="symbol-tile">${icon("arrow")}</div><div class="symbol-tile">${icon("king")}</div><div class="symbol-tile">${icon("smile")}</div></div><h1>Символы</h1></div><div class="hub-main"><button class="primary" data-nav="modes">Играть</button><button class="choice" data-profile>Профиль</button><button class="choice" data-nav="inventory">Инвентарь</button><button class="primary change-button" data-nav="wishes">Изменить</button></div><div class="upgrade-entry"><button class="primary" data-nav="upgrades">Улучшить</button></div><nav class="hub-bottom"><button class="quiet" data-nav="market">Рынок</button><button class="quiet" data-nav="shop">Магазин</button><button class="quiet" data-nav="ranking">Рейтинг</button><button class="quiet" data-nav="quests">Задания</button><button class="quiet" data-promo>Промокод</button><button class="quiet" data-accounts>Аккаунты</button><button class="quiet" data-rules>Правила</button></nav></section>`;
 }
 function modes() {
-  return `<section class="v2-page">${back()}<h1>Играть</h1><div class="mode-list"><button class="choice" data-start="play"><strong>Играть</strong><small>Соперник твоего уровня</small></button><button class="choice" data-start="duel"><strong>Дуэль</strong><small>Один на один</small></button><button class="choice" data-start="team"><strong>Дуэль 2 на 2</strong><small>Четыре короля · две команды</small></button><button class="choice" data-start="trial"><strong>Повысить звание</strong><small>Пять сложностей · партия ${(profile.trialRun?.length ?? 0) + 1} из 5</small></button></div><label class="size-picker">Размер поля <select id="board-size"><option value="small" ${small ? "selected" : ""}>10 × 14</option><option value="large" ${!small ? "selected" : ""}>28 × 20</option></select></label><div class="dialog-actions"><button class="quiet" data-room>С другом по коду</button><button class="quiet" data-start="local">Вдвоём на одном устройстве</button></div></section>`;
+  return `<section class="v2-page">${back()}<h1>Играть</h1><div class="mode-list"><button class="choice" data-start="play"><strong>Играть</strong><small>Соперник твоего уровня</small></button><button class="choice" data-start="duel"><strong>Дуэль</strong><small>Один на один</small></button><button class="choice" data-start="team"><strong>Дуэль 2 на 2</strong><small>Четыре короля · две команды</small></button><button class="choice" data-start="trial"><strong>Рейтинговая игра</strong><small>Пять сложностей · партия ${(profile.trialRun?.length ?? 0) + 1} из 5</small></button></div><label class="size-picker">Размер поля <select id="board-size"><option value="small" ${small ? "selected" : ""}>10 × 14</option><option value="large" ${!small ? "selected" : ""}>28 × 20</option></select></label><div class="dialog-actions"><button class="quiet" data-room>С другом по коду</button><button class="quiet" data-start="local">Вдвоём на одном устройстве</button></div></section>`;
 }
 function back() {
   return '<button class="quiet" data-nav="home">На главную</button>';
@@ -545,7 +548,7 @@ function render() {
     };
     return;
   }
-  app.innerHTML = (notice ? `<div class="v2-notice" role="status">${esc(notice)}</div>` : "") + (page === "home" ? home() : page === "modes" ? modes() : page === "inventory" ? inventory() : page === "market" ? market() : page === "shop" ? shop() : page === "wishes" ? wishesScreen({wishes,sort:wishSort,nextOffset:wishNext,draft:wishDraft}) : page === "quests" ? quests() : page === "upgrades" ? upgrades() : play());
+  app.innerHTML = (notice ? `<div class="v2-notice" role="status">${esc(notice)}</div>` : "") + (page === "home" ? home() : page === "modes" ? modes() : page === "inventory" ? inventory() : page === "market" ? market() : page === "shop" ? shop() : page === "wishes" ? wishesScreen({wishes,sort:wishSort,nextOffset:wishNext,draft:wishDraft}) : page === "ranking" ? leaderboardScreen(ranking) : page === "quests" ? quests() : page === "upgrades" ? upgrades() : play());
   const skinTabs = app.querySelector(".skin-symbol-tabs"), skinCards = app.querySelector(".skins-carousel");
   if (skinTabs) skinTabs.scrollLeft = skinScroll;
   if (skinCards) skinCards.scrollLeft = cardScroll;
@@ -564,6 +567,7 @@ function render() {
   }
   app.querySelectorAll("[data-nav]").forEach((b) => b.onclick = () => act(async () => {
     page = b.dataset.nav;
+    if(page === "ranking") await loadRanking();
     if (page === "wishes") await loadWishes();
     if (page === "market") {
       filter = null;
@@ -583,6 +587,7 @@ function render() {
     const w=wishes.find(w=>w.id===b.dataset.wishLike);if(!w)return;
     await request('wish-like',{id:w.id,liked:!w.liked});await loadWishes();
   }));
+  app.querySelector('#refresh-ranking')?.addEventListener('click',()=>act(()=>loadRanking()));
   app.querySelectorAll("[data-avatar]").forEach((b) => b.onclick = showAvatars);
   app.querySelectorAll("[data-rank]").forEach((b) => b.onclick = showRank);
   app.querySelectorAll("[data-profile]").forEach((b) => b.onclick = showProfile);

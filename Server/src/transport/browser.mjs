@@ -1,3 +1,4 @@
+import {leaderboard} from '../services/leaderboard.mjs';
 import {randomBytes} from 'node:crypto';
 import {one,transaction} from '../repositories/db.mjs';
 import {hash,registerInTransaction,recoverInTransaction,limit} from '../services/accounts.mjs';
@@ -70,6 +71,7 @@ export async function browserRoutes(app,{pool,cfg,hub}){
  app.post('/account/register',{schema:{body:registerSchema}},async(req,reply)=>{await limit(pool,'register:'+req.ip,10,900);return reply.code(201).send(await attach(req,reply,'register',req.body.nick));});
  app.post('/account/recover',{schema:{body:recoverSchema}},async(req,reply)=>{await limit(pool,'recover:'+req.ip,5,900);return attach(req,reply,'recover',req.body.code);});
  app.get('/bootstrap',{preHandler:auth},req=>snapshot(pool,req.user.profile_id));
+ app.get('/leaderboard',{preHandler:auth},req=>leaderboard(pool,req.user.profile_id));
  app.get('/moderation',{preHandler:auth},req=>moderation(pool,req.user.profile_id));
  app.get('/wishes',{preHandler:auth,schema:{querystring:wishesQuery}},req=>wishesPage(pool,req.user.profile_id,req.query));
  app.get('/profile',{preHandler:auth},async req=>{const s=await snapshot(pool,req.user.profile_id);return {profile:s.profile,revision:s.revision};});

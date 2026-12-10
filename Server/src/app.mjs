@@ -1,3 +1,4 @@
+import {leaderboard} from './services/leaderboard.mjs';
 import Fastify from 'fastify';
 import websocket from '@fastify/websocket';
 import staticFiles from '@fastify/static';
@@ -44,6 +45,7 @@ export async function buildApp(cfg,{pool:externalPool}={}){
  app.post('/api/v3/account/recover',{schema:{body:recoverSchema}},async req=>{await limit(pool,'recover:'+req.ip,5,900);return recover(pool,req.body.code);});
  async function auth(req){req.user=await authenticate(pool,req.headers.authorization?.startsWith('Bearer ')?req.headers.authorization.slice(7):null);}
  app.get('/api/v3/bootstrap',{preHandler:auth},req=>snapshot(pool,req.user.profile_id));
+ app.get('/api/v3/leaderboard',{preHandler:auth},req=>leaderboard(pool,req.user.profile_id));
  app.get('/api/v3/moderation',{preHandler:auth},req=>moderation(pool,req.user.profile_id));
  app.get('/api/v3/wishes',{preHandler:auth,schema:{querystring:wishesQuery}},req=>wishesPage(pool,req.user.profile_id,req.query));
  app.get('/api/v3/profile',{preHandler:auth},async req=>{const s=await snapshot(pool,req.user.profile_id);return {profile:s.profile,revision:s.revision};});
