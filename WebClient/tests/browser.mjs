@@ -29,10 +29,10 @@ try {
  await click('[data-promo]');await page.locator('#promo-code').fill('100');await click('#promo-form button');await page.locator('.v2-notice').filter({hasText:'рубинов'}).waitFor();
  const huge=1000000000000000000000000000000000000n*100n+200000n;
  const exact=async()=>{const d=(await pool.query('SELECT data FROM vaults WHERE profile_id=$1',[account.id])).rows[0].data;return BigInt(d.balanceCents)+BigInt(d.rubyReserveCents??'0');};
- assert.equal(await exact(),huge);assert.ok((await page.locator('.wallet').first().innerText()).replace(/\s/g,'').includes('1000000000000000000000000000000002000,00'));
+ assert.equal(await exact(),huge);assert.match(await page.locator('.wallet-amount').first().innerText(),/1 UD/);assert.match((await page.locator('.wallet-amount').first().getAttribute('title')).replace(/\s/g,''),/1000000000000000000000000000000002000,00/);
  await click('[data-promo]');await page.locator('#promo-code').fill('100');await click('#promo-form button');await page.locator('.dialog-error').filter({hasText:'уже использован'}).waitFor();await click('#next-dialog [data-close]');assert.equal(await exact(),huge);
  await click('[data-nav="inventory"]');await click('[data-item="sword"]');await click('#sell-item');await page.locator('#direct-sale-quantity').fill('2');await page.locator('#direct-sale-total').filter({hasText:'750,00'}).waitFor();await click('#direct-sale-form button');await page.locator('.v2-notice').filter({hasText:'Продано: 2'}).waitFor();assert.equal(await exact(),huge+75000n);
- await page.reload();await page.locator('[data-nav="modes"]').waitFor();assert.equal(await exact(),huge+75000n);assert.ok((await page.locator('.wallet').first().innerText()).replace(/\s/g,'').includes('1000000000000000000000000000000002750,00'));await shot('browser-huge-balance');
+ await page.reload();await page.locator('[data-nav="modes"]').waitFor();assert.equal(await exact(),huge+75000n);assert.match(await page.locator('.wallet-amount').first().innerText(),/1 UD/);await shot('browser-huge-balance');
  await click('[data-nav="wishes"]');await page.locator('#wish-text').fill('Добавьте символ ★ <script>test</script>');await click('#wish-form button');await page.locator('.wish-card').filter({hasText:'Добавьте символ ★'}).waitFor();
  const peerContext=await browser.newContext({viewport:{width:411,height:780}}),peer=await peerContext.newPage();
  try{

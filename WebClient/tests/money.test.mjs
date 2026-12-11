@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {money,walletTotal} from '../src/money.mjs';
+import {money,compactMoney,walletTotal} from '../src/money.mjs';
 import {legacyView,reduceEvents} from '../src/state.mjs';
 
 test('full balance formats exact ruby digits and cents without rounding',()=>{
@@ -15,4 +15,9 @@ test('reserve survives snapshot projection and event replay',()=>{
  const updated=reduceEvents(state,page),p=legacyView(updated,'u').profile;
  assert.equal(walletTotal(p),1000000009007199254740991n);assert.equal(p.rubyReserveCents,page.events[0].profilePatch.rubyReserveCents);
  assert.deepEqual(reduceEvents(updated,page),updated);
+});
+
+test('compact balances keep exact BigInt thresholds and requested suffixes',()=>{
+ for(const [cents,text] of [[99999n,'999,99'],[100000n,'1 K'],[123456n,'1,23 K'],[100000000n,'1 M'],[10n**14n,'1 T'],[10n**20n,'1 QA'],[10n**38n,'1 UD'],[99999999n,'999,99 K']])assert.equal(compactMoney(cents),text);
+ assert.equal(compactMoney(0),'0,00');assert.equal(compactMoney(-123456n),'-1,23 K');
 });
