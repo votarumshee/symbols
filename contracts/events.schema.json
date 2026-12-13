@@ -377,6 +377,58 @@
                       {
                         "type": "object",
                         "properties": {
+                          "series": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "round": {
+                                "type": "integer"
+                              },
+                              "total": {
+                                "const": 5
+                              },
+                              "score": {
+                                "type": "array",
+                                "items": {
+                                  "type": "integer"
+                                }
+                              },
+                              "ready": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "deadline": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "closed": {
+                                "type": "boolean"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "round",
+                              "total",
+                              "score",
+                              "ready",
+                              "deadline",
+                              "closed"
+                            ],
+                            "additionalProperties": false
+                          },
                           "id": {
                             "type": "string"
                           },
@@ -912,6 +964,58 @@
                   "patch": {
                     "type": "object",
                     "properties": {
+                      "series": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "round": {
+                            "type": "integer"
+                          },
+                          "total": {
+                            "const": 5
+                          },
+                          "score": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            }
+                          },
+                          "ready": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "deadline": {
+                            "anyOf": [
+                              {
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "closed": {
+                            "type": "boolean"
+                          },
+                          "reason": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "round",
+                          "total",
+                          "score",
+                          "ready",
+                          "deadline",
+                          "closed"
+                        ],
+                        "additionalProperties": false
+                      },
                       "id": {
                         "type": "string"
                       },

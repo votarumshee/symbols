@@ -1,3 +1,4 @@
+import {completeRatedRound} from './rated-series.mjs';
 import {dailyFinish} from './daily.mjs';
 import {activeFrame} from './frames.mjs';
 import {addMoney} from './money.mjs';
@@ -14,7 +15,7 @@ export function roundRubies(won,damage,blocks,roll=Math.random){
 
 export function finish(s,vs,now,method='normal'){
  if(s.awarded)return;
- s.awarded=true;const elapsed=s.started===null?0:now-s.started;s.results={};
+ s.awarded=true;completeRatedRound(s,now,method);const elapsed=s.started===null?0:now-s.started;s.results={};
  for(let seat=0;seat<s.players.length;seat++){
   const p=s.players[seat];if(p.bot||s.mode==='local'&&seat>0)continue;
   const v=vs.find(v=>v.profile_id===p.id),d=v.d,won=s.g.winner===seat%2;

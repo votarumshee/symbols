@@ -7,18 +7,26 @@ export function acknowledgeRound(account,game,storage=globalThis.sessionStorage)
 
 export function pendingRoundReward(account,game,storage=globalThis.sessionStorage){
  if(game?.status!=='done'||!game.results?.[account])return false;
+ if(game.series&&!game.series.closed)return true;
  try{return !storage.getItem('round-reward:'+account+':'+game.id);}catch{return true;}
+}
+
+function updateSeriesChoice(d,game,account){
+ const series=game.series,ongoing=series&&!series.closed,ready=ongoing&&series.ready.includes(account),button=d.querySelector('#round-replay');
+ button.disabled=!!ready;button.textContent=ongoing?(ready?'Ждём соперника…':'Следующий раунд'):series?'Новая рейтинговая серия':'Играть ещё';
+ d.querySelector('#round-series').textContent=series?`Рейтинговая серия · раунд ${series.round} из ${series.total} · счёт ${series.score.join(':')}`:'';
+ d.querySelector('#round-status').textContent=ongoing?(ready?'Ты готов. Ждём, пока соперник продолжит.':'Следующий раунд — с тем же соперником. На продолжение есть 90 секунд.'):(series?.reason??'');
 }
 
 export function roundRewards({current,storage,onReplay,onMenu}){
  const seen=new Set();let timer;
  return ({account,game,page})=>{
-  const previous=document.querySelector('#round-reward-dialog');if(previous&&(page!=='game'||previous.dataset.matchId!==game?.id||previous.dataset.account!==account))previous.close();
+  const previous=document.querySelector('#round-reward-dialog');if(previous&&(page!=='game'||previous.dataset.matchId!==game?.id||previous.dataset.account!==account))previous.close();else if(previous&&game?.status==='done')updateSeriesChoice(previous,game,account);
   if(page!=='game'||game?.status!=='done')return;
   const result=game.results?.[account];if(!result)return;
   const key='round-reward:'+account+':'+game.id;
   if(seen.has(key))return;
-  try{const saved=storage??globalThis.sessionStorage;if(saved.getItem(key))return;}catch{}
+  if(!pendingRoundReward(account,game,storage??globalThis.sessionStorage))return;
   seen.add(key);clearTimeout(timer);
   const valid=()=>{const v=current();return v.account===account&&v.page==='game'&&v.game?.id===game.id&&v.game.status==='done';};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,8 +38,8 @@ export function roundRewards({current,storage,onReplay,onMenu}){
    if(!valid())return;
    if(document.querySelector('dialog[open]')){timer=setTimeout(show,200);return;}
    const d=document.createElement('dialog');d.id='round-reward-dialog';d.dataset.matchId=game.id;d.dataset.account=account;d.setAttribute('aria-labelledby','reward-title');
-   d.innerHTML=`<h2 id="reward-title">${result.won?'Победа!':'Раунд завершён'}</h2><p>Награда за раунд</p><div class="reward-rubies">${rubyIcon}<strong>+${Number(result.bucks??0)}</strong><span>рубинов</span></div>${result.dailyRubies?`<p>За задания: +${Number(result.dailyRubies)} рубинов</p>`:''}<p class="reward-xp">+${Number(result.xp??0)} опыта</p><div class="round-actions"><button class="primary" id="round-replay">Играть ещё</button><button class="choice" id="round-menu">В меню</button></div><button class="quiet" id="reward-continue">Подробности результата</button>`;
-   d.querySelector('#round-replay').onclick=()=>onReplay?.(d);d.querySelector('#round-menu').onclick=()=>onMenu?.(d);d.querySelector('#reward-continue').onclick=()=>d.close();d.addEventListener('close',()=>{try{(storage??globalThis.sessionStorage).setItem(key,'1');}catch{}d.remove();},{once:true});document.body.append(d);d.showModal();
+   d.innerHTML=`<h2 id="reward-title">${result.won?'Победа!':'Раунд завершён'}</h2><p id="round-series"></p><p>Награда за раунд</p><div class="reward-rubies">${rubyIcon}<strong>+${Number(result.bucks??0)}</strong><span>рубинов</span></div>${result.dailyRubies?`<p>За задания: +${Number(result.dailyRubies)} рубинов</p>`:''}<p class="reward-xp">+${Number(result.xp??0)} опыта</p><p id="round-status" role="status"></p><div class="round-actions"><button class="primary" id="round-replay">Играть ещё</button><button class="choice" id="round-menu">В меню</button></div><button class="quiet" id="reward-continue">Подробности результата</button>`;
+   d.querySelector('#round-replay').onclick=()=>onReplay?.(d);d.querySelector('#round-menu').onclick=()=>onMenu?.(d);d.querySelector('#reward-continue').onclick=()=>d.close();d.addEventListener('close',()=>{try{(storage??globalThis.sessionStorage).setItem(key,'1');}catch{}d.remove();},{once:true});document.body.append(d);updateSeriesChoice(d,game,account);d.showModal();
   };
   timer=setTimeout(show,result.won&&!reduced?850:0);
  };
