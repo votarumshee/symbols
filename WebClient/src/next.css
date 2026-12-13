@@ -85,3 +85,5 @@ body.with-friends{padding-left:324px}#community-panel{width:300px;height:min(520
 .team-person .battle-player-rank{display:block;color:#ffdf91;font-size:14px;line-height:1.35}.player-loadout-inline{display:flex;flex-wrap:wrap;gap:4px;padding:5px 0}.loadout-symbol-icon{display:inline-grid;place-items:center;width:25px;height:25px;border:1px solid #ffffff25;border-radius:5px;background:#1a1b29}.loadout-symbol-icon svg{width:22px;height:22px}.team-person-info .player-symbols{padding:4px;font-size:11px}
 
 #round-reward-dialog .round-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}#round-reward-dialog .round-actions button{padding:12px;min-height:44px;justify-content:center}#round-reward-dialog #reward-continue{margin-top:8px;font-size:12px;padding:8px}
+
+.extra-turns{padding:8px 12px;border:1px solid #ffc06d;border-radius:8px;background:#503014;color:#ffe4a9;line-height:1.4}.turnbar:has(.extra-turns){flex-wrap:wrap}
