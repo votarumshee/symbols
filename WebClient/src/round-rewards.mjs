@@ -1,13 +1,24 @@
 export const rubyIcon='<svg class="ruby-gem" viewBox="0 0 64 58" aria-hidden="true"><path fill="#ff5a85" d="M14 3h36l12 18-30 34L2 21Z"/><path fill="#ffb5d0" d="m14 3 8 18H2Z"/><path fill="#ff87b1" d="m14 3 18 2-10 16Z"/><path fill="#ffdae6" d="m32 5 10 16H22Z"/><path fill="#ed2865" d="m50 3 12 18H42Z"/><path fill="#bf1252" d="M62 21 32 55l10-34Z"/><path fill="#ff4886" d="m2 21 30 34-10-34Z"/><path fill="#f31b66" d="m22 21 10 34 10-34Z"/><path fill="none" stroke="#fff8" stroke-width="2" d="m14 3 8 18h20L50 3M32 5l10 16"/><path fill="#fff" d="m14 7 1.5 4.5L20 13l-4.5 1.5L14 19l-1.5-4.5L8 13l4.5-1.5Z"/></svg>';
 
-export function roundRewards({current,storage}){
+export function acknowledgeRound(account,game,storage=globalThis.sessionStorage){
+ if(game?.status!=='done')return;
+ try{storage.setItem('round-reward:'+account+':'+game.id,'1');}catch{}
+}
+
+export function pendingRoundReward(account,game,storage=globalThis.sessionStorage){
+ if(game?.status!=='done'||!game.results?.[account])return false;
+ try{return !storage.getItem('round-reward:'+account+':'+game.id);}catch{return true;}
+}
+
+export function roundRewards({current,storage,onReplay,onMenu}){
  const seen=new Set();let timer;
  return ({account,game,page})=>{
-  if(page!=='game'||game?.status!=='done'||game.mode==='local')return;
+  const previous=document.querySelector('#round-reward-dialog');if(previous&&(page!=='game'||previous.dataset.matchId!==game?.id||previous.dataset.account!==account))previous.close();
+  if(page!=='game'||game?.status!=='done')return;
   const result=game.results?.[account];if(!result)return;
   const key='round-reward:'+account+':'+game.id;
   if(seen.has(key))return;
-  try{const saved=storage??globalThis.sessionStorage;if(saved.getItem(key))return;saved.setItem(key,'1');}catch{}
+  try{const saved=storage??globalThis.sessionStorage;if(saved.getItem(key))return;}catch{}
   seen.add(key);clearTimeout(timer);
   const valid=()=>{const v=current();return v.account===account&&v.page==='game'&&v.game?.id===game.id&&v.game.status==='done';};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,9 +29,9 @@ export function roundRewards({current,storage}){
   const show=()=>{
    if(!valid())return;
    if(document.querySelector('dialog[open]')){timer=setTimeout(show,200);return;}
-   const d=document.createElement('dialog');d.id='round-reward-dialog';d.setAttribute('aria-labelledby','reward-title');
-   d.innerHTML=`<h2 id="reward-title">${result.won?'Победа!':'Раунд завершён'}</h2><p>Награда за раунд</p><div class="reward-rubies">${rubyIcon}<strong>+${Number(result.bucks??0)}</strong><span>рубинов</span></div>${result.dailyRubies?`<p>За задания: +${Number(result.dailyRubies)} рубинов</p>`:''}<p class="reward-xp">+${Number(result.xp??0)} опыта</p><button class="primary" id="reward-continue">Продолжить</button>`;
-   d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
+   const d=document.createElement('dialog');d.id='round-reward-dialog';d.dataset.matchId=game.id;d.dataset.account=account;d.setAttribute('aria-labelledby','reward-title');
+   d.innerHTML=`<h2 id="reward-title">${result.won?'Победа!':'Раунд завершён'}</h2><p>Награда за раунд</p><div class="reward-rubies">${rubyIcon}<strong>+${Number(result.bucks??0)}</strong><span>рубинов</span></div>${result.dailyRubies?`<p>За задания: +${Number(result.dailyRubies)} рубинов</p>`:''}<p class="reward-xp">+${Number(result.xp??0)} опыта</p><div class="round-actions"><button class="primary" id="round-replay">Играть ещё</button><button class="choice" id="round-menu">В меню</button></div><button class="quiet" id="reward-continue">Подробности результата</button>`;
+   d.querySelector('#round-replay').onclick=()=>onReplay?.(d);d.querySelector('#round-menu').onclick=()=>onMenu?.(d);d.querySelector('#reward-continue').onclick=()=>d.close();d.addEventListener('close',()=>{try{(storage??globalThis.sessionStorage).setItem(key,'1');}catch{}d.remove();},{once:true});document.body.append(d);d.showModal();
   };
   timer=setTimeout(show,result.won&&!reduced?850:0);
  };
