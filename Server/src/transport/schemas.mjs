@@ -11,7 +11,7 @@ export const commandSchemas={
  'friend-message':{...obj({target:str(),text:str(1000)}),required:['target','text']},
  'lobby-invite':{...obj({target:str(),small:{type:'boolean'}}),required:['target']},
  'invite-answer':{...obj({id:str(),accept:{type:'boolean'}}),required:['id','accept']},
- react:{...obj({matchId:str(),emoji:{enum:['cry','laugh','angry','happy']}}),required:['matchId','emoji']},
+ react:{...obj({matchId:str(),emoji:{enum:['cry','laugh','angry','happy','clown']}}),required:['matchId','emoji']},
  promo:{...obj({code:str(40)}),required:['code']},
  'sell-symbol':{...obj({symbol:str(20),quantity:{type:'integer',minimum:1,maximum:100}}),required:['symbol']},
  wish:{...obj({text:{type:'string',minLength:3,maxLength:1000}}),required:['text']},
