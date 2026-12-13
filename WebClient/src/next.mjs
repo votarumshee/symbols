@@ -265,7 +265,7 @@ function showCase(id) {
 }
 function quests() {
  const daily=profile.daily;
- return `<section class="v2-page">${back()}<h1>Задания на сегодня</h1><p>Обновление в 03:00 по Москве. Награды начисляются автоматически после партии.</p><div class="quest-list">${(daily?.tasks??[]).map(q=>`<article class="quest-card"><h2>${esc(q.title)}</h2><p>${q.progress} / ${q.goal} · ${q.rubies} рубинов ${q.paid?' · Получено':''}</p></article>`).join('')}</div><p>Обычная победа приносит 2 рубина. Победа без урона с тремя уничтоженными блоками — 5 рубинов. Ежедневные задания приносят дополнительные 1–2 рубина.</p></section>`;
+ return `<section class="v2-page">${back()}<h1>Задания на сегодня</h1><p>Обновление в 00:00 по Москве. Награды начисляются автоматически после партии.</p><div class="quest-list">${(daily?.tasks??[]).map(q=>`<article class="quest-card"><h2>${esc(q.title)}</h2><p>${q.progress} / ${q.goal} · ${q.rubies} рубинов ${q.paid?' · Получено':''}</p></article>`).join('')}</div><p>Обычная победа приносит 2 рубина. Победа без урона с тремя уничтоженными блоками — 5 рубинов. Ежедневные задания приносят дополнительные 1–2 рубина.</p></section>`;
 }
 async function showWheel(){
  await request('profile');
