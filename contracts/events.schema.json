@@ -596,6 +596,12 @@
                                               },
                                               "spent": {
                                                 "type": "boolean"
+                                              },
+                                              "combo": {
+                                                "enum": [
+                                                  "crossbow",
+                                                  "mega"
+                                                ]
                                               }
                                             },
                                             "required": [],
@@ -1194,6 +1200,12 @@
                                             },
                                             "spent": {
                                               "type": "boolean"
+                                            },
+                                            "combo": {
+                                              "enum": [
+                                                "crossbow",
+                                                "mega"
+                                              ]
                                             }
                                           },
                                           "required": [],
