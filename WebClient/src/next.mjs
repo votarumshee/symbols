@@ -267,10 +267,11 @@ function quests() {
  const daily=profile.daily;
  return `<section class="v2-page">${back()}<h1>Задания на сегодня</h1><p>Обновление в 03:00 по Москве. Награды начисляются автоматически после партии.</p><div class="quest-list">${(daily?.tasks??[]).map(q=>`<article class="quest-card"><h2>${esc(q.title)}</h2><p>${q.progress} / ${q.goal} · ${q.rubies} рубинов ${q.paid?' · Получено':''}</p></article>`).join('')}</div><p>Обычная победа приносит 2 рубина. Победа без урона с тремя уничтоженными блоками — 5 рубинов. Ежедневные задания приносят дополнительные 1–2 рубина.</p></section>`;
 }
-function showWheel(){
+async function showWheel(){
+ await request('profile');
  const free=profile.daily?.freeSpin??true,prizes=profile.daily?.wheelPrizes??[5,10,15,20,25,50];
  const d=modal('Колесо фортуны',`<p>Один бесплатный спин в день. Следующие — 25 рубинов. Каждый сектор имеет одинаковый шанс.</p><div class="fortune-wheel">${prizes.map((n,i)=>`<span style="--sector:${i}">${n} 💎</span>`).join('')}</div><p id="wheel-result" role="status">${profile.wheel?.lastPrize?'Последний выигрыш: '+profile.wheel.lastPrize+' рубинов':''}</p><button class="primary" id="spin-wheel">${free?'Крутить бесплатно':'Крутить за 25 рубинов'}</button>`);
- d.querySelector('#spin-wheel').onclick=()=>act(async()=>{d.querySelector('.fortune-wheel').classList.add('spinning');const result=await request('wheel',{free});await new Promise(r=>setTimeout(r,900));showWheel();document.querySelector('#wheel-result').textContent='Выигрыш: '+result.prize+' рубинов!';});
+ d.querySelector('#spin-wheel').onclick=()=>act(async()=>{d.querySelector('.fortune-wheel').classList.add('spinning');let result;try{result=await request('wheel',{free});}catch(e){await showWheel();throw e;}await new Promise(r=>setTimeout(r,900));await showWheel();document.querySelector('#wheel-result').textContent='Выигрыш: '+result.prize+' рубинов!';});
 }
 
 function showItem(t) {
@@ -550,6 +551,7 @@ function render() {
   }
   app.querySelectorAll("[data-nav]").forEach((b) => b.onclick = () => act(async () => {
     page = b.dataset.nav;
+    if(page === "quests") await request('profile');
     if(page === "ranking") await loadRanking();
     if (page === "wishes") await loadWishes();
     if (page === "market") {
@@ -557,7 +559,7 @@ function render() {
       await loadMarket();
     }
   }));
-  app.querySelector('[data-wheel]')?.addEventListener('click',showWheel);
+  app.querySelector('[data-wheel]')?.addEventListener('click',()=>act(showWheel));
   app.querySelector('[data-promo]')?.addEventListener('click',showPromo);
   app.querySelector('#wish-text')?.addEventListener('input',e=>{wishDraft=e.target.value;});
   app.querySelector('#wish-form')?.addEventListener('submit',e=>{e.preventDefault();act(async()=>{
