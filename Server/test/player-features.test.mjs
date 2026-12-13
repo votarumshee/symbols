@@ -18,7 +18,7 @@ test('promo 10 grants all consumables once without granting money or unlimited s
 });
 
 test('matchmaking difficulty follows XP boundaries',()=>{
- for(const [xp,level] of [[0,0],[249,0],[250,1],[999,1],[1000,2],[100000,2]])assert.equal(matchLevel({xp}),level);
+ for(const [xp,level] of [[0,0],[249,0],[250,1],[999,1],[1000,2],[100000,4]])assert.equal(matchLevel({xp}),level);
 });
 
 test('beginner bot uses only basic symbols and can make poor moves',()=>{

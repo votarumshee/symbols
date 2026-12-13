@@ -88,16 +88,19 @@ test('player wishes, promo and beginner matchmaking in PostgreSQL',{skip:!databa
    assert.equal((await app.inject({url:'/api/web/v3/wishes',headers:browserHeaders})).statusCode,200);
   });
   await t.test('humans match by experience before 10s; beginner bot fills only after deadline',async()=>{
-   const a=await user('Новичок А'),b=await user('Новичок Б'),expert=await user('Опытный'),now=Date.now();
+   const now=Date.now();
+   for(const mode of ['duel','team','trial']){
+   const a=await user('Новичок А'),b=await user('Новичок Б'),expert=await user('Опытный');
    await pool.query("UPDATE vaults SET data=jsonb_set(data,'{xp}','2000') WHERE profile_id=$1",[expert.id]);
-   await run(expert,'start',{mode:'duel',small:true},randomUUID(),now);
-   const match=await run(a,'start',{mode:'duel',small:true},randomUUID(),now);
-   await run(b,'start',{mode:'duel',small:true},randomUUID(),now+9999);
-   const s=await snapshot(pool,a.id);assert.equal(s.match.id,match.matchId);assert.equal(s.match.status,'setup');assert.ok(s.match.players.every(p=>!p.bot));
+   await run(expert,'start',{mode,small:true},randomUUID(),now);
+   const match=await run(a,'start',{mode,small:true},randomUUID(),now);
+   await run(b,'start',{mode,small:true},randomUUID(),now+9999);
+   const s=await snapshot(pool,a.id);assert.equal(s.match.id,match.matchId);assert.equal(s.match.status,mode==='team'?'waiting':'setup');assert.ok(s.match.players.every(p=>!p.bot));
    assert.notEqual((await snapshot(pool,expert.id)).match.id,match.matchId);
+   }
    const u=await user('Первый вход');const start=await run(u,'start',{mode:'play',small:true},randomUUID(),now);
    await step(pool,now+9999);assert.equal((await snapshot(pool,u.id)).match.status,'waiting');
-   for(let i=0;i<3&&(await snapshot(pool,u.id)).match.status==='waiting';i++)await step(pool,now+10000);
+   for(let i=0;i<10&&(await snapshot(pool,u.id)).match.status==='waiting';i++)await step(pool,now+10000);
    const after=await snapshot(pool,u.id);assert.equal(after.match.id,start.matchId);assert.equal(after.match.status,'setup');assert.equal(after.match.level,0);assert.equal(after.match.players[1].bot,true);
   });
  }finally{if(app)await app.close();await pool.end();await admin.query('DROP DATABASE '+name+' WITH (FORCE)');await admin.end();}

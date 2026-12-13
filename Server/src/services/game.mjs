@@ -18,7 +18,7 @@ export async function start(c,id,b,commandId,now){
  if(current.data.game){const old=await one(c,'SELECT id,status FROM arenas WHERE id=$1',[current.data.game]);if(old&&old.status!=='done')return {matchId:old.id};}
  let row=null;
  if(mode==='room'&&b.code){row=await one(c,"SELECT * FROM arenas WHERE mode='room' AND status='waiting' AND code=$1 FOR UPDATE",[String(b.code).trim().toUpperCase()]);requireValue(row,'Комната не найдена',404);requireValue(!await blocked(c,id,humans(row.data)),'Взаимодействие недоступно',403);}
- else if(!['trial','local','room'].includes(mode)){
+ else if(!['local','room'].includes(mode)){
   const candidates=(await c.query("SELECT * FROM arenas WHERE mode=$1 AND size=$2 AND status='waiting' AND COALESCE((data->>'level')::integer,2)=$3 ORDER BY updated LIMIT 30 FOR UPDATE",[mode,size.join('x'),matchLevel(current.data)])).rows;
   for(const candidate of candidates)if((candidate.data.level??2)===matchLevel(current.data)&&candidate.data.deadline>now&&candidate.data.players.length<capacity&&!await blocked(c,id,humans(candidate.data))){row=candidate;break;}
  }
@@ -27,8 +27,7 @@ export async function start(c,id,b,commandId,now){
  if(v.d.game){const old=await one(c,'SELECT id,status FROM arenas WHERE id=$1',[v.d.game]);if(old&&old.status!=='done')return {matchId:old.id};}
  let s;
  if(row){s=structuredClone(row.data);requireValue(!s.players.some(p=>p.id===id),'Ты уже в комнате');s.players.push(member(v));v.d.game=s.id;if(s.players.length===s.capacity)startArena(s,now);}
- else{s={id:randomUUID(),mode,size,capacity,players:[member(v)],status:'waiting',created:now,deadline:mode==='room'?null:now+10000,code:mode==='room'?randomUUID().replaceAll('-','').slice(0,6).toUpperCase():null,tutorial:mode==='play'&&!v.d.tutorialDone,level:mode==='trial'?(v.d.trialRun?.length??0):matchLevel(v.d),events:[],started:null};v.d.game=s.id;
-  if(mode==='trial'){s.players.push(bot(2,s.level));startArena(s,now);}
+ else{s={id:randomUUID(),mode,size,capacity,players:[member(v)],status:'waiting',created:now,deadline:mode==='room'?null:now+10000,code:mode==='room'?randomUUID().replaceAll('-','').slice(0,6).toUpperCase():null,tutorial:mode==='play'&&!v.d.tutorialDone,level:matchLevel(v.d),events:[],started:null};v.d.game=s.id;
   if(mode==='local'){s.players.push({...member(v),nick:'Игрок 2'});startArena(s,now);}
  }
  const saved=await saveArena(c,s,row);await saveVaults(c,vs,saved,commandId,now);return {matchId:s.id,revision:saved.revision};

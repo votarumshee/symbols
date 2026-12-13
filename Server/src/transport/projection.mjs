@@ -1,3 +1,4 @@
+import {TYPES} from '../domain/engine.mjs';
 import {dailyView} from '../domain/daily.mjs';
 import {tutorialAdvice} from '../domain/tutorial.mjs';
 import {BASE} from '../domain/economy.mjs';
@@ -11,7 +12,7 @@ export function matchView(s,user,revision){
  if(!seats.length)throw Error('Партия недоступна');
  const v=pick(s,['id','mode','size','capacity','status','created','deadline','code','tutorial','level','started','actor','turnAt','finished','reason','damage','blocks']);
  v.revision=String(revision);v.seats=seats;
- v.players=s.players.map(p=>({...pick(p,['id','publicId','nick','avatar','frame','level','rank','bot']),skins:{}}));
+ v.players=s.players.map(p=>({...pick(p,['id','publicId','nick','avatar','frame','level','rank','bot']),skins:{},symbols:p.bot?(p.level>=3?Object.keys(TYPES):BASE):[...new Set([...BASE,...Object.keys(p.inventory??{}).filter(t=>p.inventory[t]>0),...Object.keys(s.usedSymbols?.[s.players.indexOf(p)]??{})])]}));
  v.board=s.g?pick(s.g,['width','rows','height','boards','hp','maxHp','kingHp','kingMax','current','pending','extra','turn','winner']):null;
  v.uses=s.g?Object.fromEntries(seats.map(i=>[i,s.g.playerStocks?.[i]??{}])):{};
  v.result=s.results?.[user]??null;
