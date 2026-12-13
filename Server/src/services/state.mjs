@@ -2,7 +2,7 @@ import {one} from '../repositories/db.mjs';
 import {profileView,matchView,patch,matchPatch} from '../transport/projection.mjs';
 import {requireValue} from './errors.mjs';
 import {walletTotal} from '../domain/money.mjs';
-export function dueAt(s){if(s.status==='waiting')return s.deadline==null?null:new Date(s.deadline);if(['setup','play'].includes(s.status))return new Date(s.turnAt+(s.players[s.actor].bot?450:90001));return null;}
+export function dueAt(s){if(s.status==='done'&&s.series&&!s.series.closed&&s.series.deadline!=null)return new Date(s.series.deadline);if(s.status==='waiting')return s.deadline==null?null:new Date(s.deadline);if(['setup','play'].includes(s.status))return new Date(s.turnAt+(s.players[s.actor].bot?450:90001));return null;}
 export async function saveArena(c,s,previous){
  for(const p of s.players)if(!p.bot&&!p.publicId)p.publicId=(await one(c,'SELECT public_id FROM player_directory WHERE profile_id=$1',[p.id]))?.public_id;
 

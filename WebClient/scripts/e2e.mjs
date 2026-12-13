@@ -5,8 +5,8 @@ const root=fileURLToPath(new URL('../',import.meta.url)),adminUrl=process.env.TE
 if(!['localhost','127.0.0.1'].includes(new URL(adminUrl).hostname))throw Error('E2E requires a local disposable database');
 const admin=new pg.Pool({connectionString:adminUrl}),name='symbols_web_e2e_'+Date.now(),url=new URL(adminUrl);url.pathname='/'+name;
 const apiPort=Number(process.env.SYMBOLS_E2E_API_PORT??8083),webPort=Number(process.env.SYMBOLS_E2E_WEB_PORT??8793),apiOrigin='http://127.0.0.1:'+apiPort,webOrigin='http://127.0.0.1:'+webPort;
-const selectedTests=process.argv.length>2?process.argv.slice(2):(process.env.SYMBOLS_E2E_TESTS??'browser,integration,recovery,cosmetics,gameplay,community,daily,match-loop,secrets,mechanics').split(',');
-if(selectedTests.some(t=>!['browser','integration','recovery','cosmetics','gameplay','community','daily','match-loop','secrets','mechanics'].includes(t)))throw Error('Unknown E2E suite');
+const selectedTests=process.argv.length>2?process.argv.slice(2):(process.env.SYMBOLS_E2E_TESTS??'browser,integration,recovery,cosmetics,gameplay,community,daily,match-loop,secrets,mechanics,rated-series').split(',');
+if(selectedTests.some(t=>!['browser','integration','recovery','cosmetics','gameplay','community','daily','match-loop','secrets','mechanics','rated-series'].includes(t)))throw Error('Unknown E2E suite');
 let pool,app,web;const run=(script,env)=>new Promise((resolve,reject)=>{const c=spawn(process.execPath,[script],{cwd:root,env:{...process.env,...env},stdio:'inherit'});c.once('error',reject);c.once('exit',code=>code===0?resolve():reject(Error(script+' failed: '+code)));});
 try{
  await admin.query('CREATE DATABASE '+name);await migrate(url.href);pool=createPool({databaseUrl:url.href});await seed(pool);

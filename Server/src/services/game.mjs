@@ -1,3 +1,5 @@
+import {beginRatedSeries,endRatedSeries} from '../domain/rated-series.mjs';
+import {continueRatedSeries} from './rated-series.mjs';
 import {randomUUID} from 'node:crypto';
 import {one,lockVaults} from '../repositories/db.mjs';
 import {member,finish} from '../domain/rewards.mjs';
@@ -15,7 +17,7 @@ export async function start(c,id,b,commandId,now){
  // One short matchmaking transaction per mode/size, never held while waiting for opponents.
  await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',['queue:'+mode+':'+size]);
  const current=await one(c,'SELECT data FROM vaults WHERE profile_id=$1',[id]);
- if(current.data.game){const old=await one(c,'SELECT id,status FROM arenas WHERE id=$1',[current.data.game]);if(old&&old.status!=='done')return {matchId:old.id};}
+ if(current.data.game){const old=await one(c,'SELECT id,status,data FROM arenas WHERE id=$1',[current.data.game]);if(old&&old.status!=='done')return {matchId:old.id};if(old?.data.series&&!old.data.series.closed){requireValue(mode==='trial','Сначала выйди из текущей рейтинговой серии',409);return continueRatedSeries(c,id,old.id,commandId,now);}}
  let row=null;
  if(mode==='room'&&b.code){row=await one(c,"SELECT * FROM arenas WHERE mode='room' AND status='waiting' AND code=$1 FOR UPDATE",[String(b.code).trim().toUpperCase()]);requireValue(row,'Комната не найдена',404);requireValue(!await blocked(c,id,humans(row.data)),'Взаимодействие недоступно',403);}
  else if(!['local','room'].includes(mode)){
@@ -26,7 +28,7 @@ export async function start(c,id,b,commandId,now){
  // Recheck after account lock: a simultaneous start in another mode may already have won.
  if(v.d.game){const old=await one(c,'SELECT id,status FROM arenas WHERE id=$1',[v.d.game]);if(old&&old.status!=='done')return {matchId:old.id};}
  let s;
- if(row){s=structuredClone(row.data);requireValue(!s.players.some(p=>p.id===id),'Ты уже в комнате');s.players.push(member(v));v.d.game=s.id;if(s.players.length===s.capacity)startArena(s,now);}
+ if(row){s=structuredClone(row.data);requireValue(!s.players.some(p=>p.id===id),'Ты уже в комнате');s.players.push(member(v));v.d.game=s.id;if(s.players.length===s.capacity){beginRatedSeries(s,vs);startArena(s,now);}}
  else{s={id:randomUUID(),mode,size,capacity,players:[member(v)],status:'waiting',created:now,deadline:mode==='room'?null:now+10000,code:mode==='room'?randomUUID().replaceAll('-','').slice(0,6).toUpperCase():null,tutorial:mode==='play'&&!v.d.tutorialDone,level:matchLevel(v.d),events:[],started:null};v.d.game=s.id;
   if(mode==='local'){s.players.push({...member(v),nick:'Игрок 2'});startArena(s,now);}
  }
@@ -35,6 +37,13 @@ export async function start(c,id,b,commandId,now){
 export async function move(c,id,kind,b,commandId,now){
  const row=await one(c,'SELECT * FROM arenas WHERE id=$1 FOR UPDATE',[b.matchId]);
  requireValue(row&&humans(row.data).includes(id),'Партия недоступна',404);
+ if(kind==='leave'&&row.status==='done'&&row.data.series){
+  if(BigInt(b.revision)>BigInt(row.revision))throw conflict();
+  const s=structuredClone(row.data),vs=await lockVaults(c,humans(s)),v=vs.find(v=>v.profile_id===id);
+  if(v.d.game!==s.id)throw conflict('Следующий раунд уже начался');
+  if(!s.series.closed)endRatedSeries(s,'Игрок вышел из рейтинговой серии');v.d.game=null;
+  const saved=await saveArena(c,s,row);await saveVaults(c,vs,saved,commandId,now);return {matchId:s.id,revision:saved.revision,status:'series-left'};
+ }
  if(String(b.revision)!==row.revision)throw conflict();
  requireValue(row.status!=='done','Партия завершена',409);
  const s=structuredClone(row.data),vs=await lockVaults(c,humans(s)),v=vs.find(v=>v.profile_id===id),seat=s.players.findIndex(p=>p.id===id);let method='normal';
@@ -54,7 +63,8 @@ export async function move(c,id,kind,b,commandId,now){
 }
 export async function tick(c,row,now){
  const s=structuredClone(row.data),vs=await lockVaults(c,humans(s));let changed=false;
- if(s.status==='waiting'&&s.deadline!=null&&now>=s.deadline){while(s.players.length<s.capacity)s.players.push(bot(s.players.length+1,s.level));startArena(s,now);changed=true;}
+ if(s.status==='waiting'&&s.deadline!=null&&now>=s.deadline){while(s.players.length<s.capacity)s.players.push(bot(s.players.length+1,s.level));beginRatedSeries(s,vs);startArena(s,now);changed=true;}
+ else if(s.status==='done'&&s.series&&!s.series.closed&&now>=s.series.deadline){endRatedSeries(s,'Серия завершена: игрок не продолжил раунд');changed=true;}
  else if(['setup','play'].includes(s.status)){
   const actor=s.players[s.actor];
   if(actor.bot&&now-s.turnAt>=450){try{arenaAction(s,arenaBotMove(s),s.actor,now);}catch{const i=s.g.boards[s.actor%2].findIndex(t=>!t);if(i>=0)arenaAction(s,{type:'smile',index:i},s.actor,now);else{s.g.winner=1-s.actor%2;s.status='done';s.finished=now;}}changed=true;}
