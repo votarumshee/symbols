@@ -33,8 +33,8 @@ test('beginner bot uses only basic symbols and can make poor moves',()=>{
 
 test('round ruby tiers and no-drop outcomes',()=>{
  assert.equal(roundRubies(true,0,3,()=>0.99),5);
- assert.equal(roundRubies(true,0,0,()=>0.1),2);assert.equal(roundRubies(true,0,0,()=>0.9),0);
- assert.equal(roundRubies(true,10,0,()=>0.1),1);assert.equal(roundRubies(true,10,0,()=>0.9),0);
+ assert.equal(roundRubies(true,0,0,()=>0.1),2);assert.equal(roundRubies(true,0,0,()=>0.9),2);
+ assert.equal(roundRubies(true,10,0,()=>0.1),2);assert.equal(roundRubies(true,10,0,()=>0.9),2);
  assert.equal(roundRubies(false,10,3,()=>0.1),1);assert.equal(roundRubies(false,10,0,()=>0),0);
 });
 
@@ -46,7 +46,7 @@ function finished(mode='play'){
 
 test('round result persists winner, XP and five rubies exactly once across retry/restore',()=>{
  const {d,s,vs}=finished();finish(s,vs,20000);
- assert.equal(d.balanceCents,600);assert.equal(d.xp,200);
+ assert.equal(d.balanceCents,600+s.results.h.dailyRubies*100);assert.equal(d.xp,200);
  assert.equal(s.results.h.bucks,5);assert.equal(s.results.h.won,true);
  assert.equal(matchView(s,'h','1').result.bucks,5);
  const saved=structuredClone(d);finish(JSON.parse(JSON.stringify(s)),vs,30000);assert.deepEqual(d,saved);

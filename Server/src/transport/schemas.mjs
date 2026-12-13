@@ -4,6 +4,7 @@ const str=(maxLength=128)=>({type:'string',minLength:1,maxLength});
 const obj=properties=>({type:'object',properties,additionalProperties:false});
 const revision={type:'string',pattern:'^[0-9]{1,19}$'};
 export const commandSchemas={
+ wheel:{...obj({free:{type:'boolean'}}),required:['free']},
  'friend-request':{...obj({publicId:{type:'string',pattern:'^[1-9][0-9]{8}$'}}),required:['publicId']},
  'friend-answer':{...obj({target:str(),accept:{type:'boolean'}}),required:['target','accept']},
  'friend-remove':{...obj({target:str()}),required:['target']},

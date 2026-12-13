@@ -48,6 +48,76 @@
                 "type": "string",
                 "format": "email"
               },
+              "daily": {
+                "type": "object",
+                "properties": {
+                  "day": {
+                    "type": "string"
+                  },
+                  "freeSpin": {
+                    "type": "boolean"
+                  },
+                  "wheelPrizes": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "tasks": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "goal": {
+                          "type": "integer"
+                        },
+                        "rubies": {
+                          "type": "integer"
+                        },
+                        "progress": {
+                          "type": "integer"
+                        },
+                        "paid": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "wheel": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "freeDay": {
+                        "type": "string"
+                      },
+                      "lastPrize": {
+                        "type": "integer"
+                      },
+                      "lastAt": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "tutorialDone": {
                 "type": "boolean"
               },
@@ -646,6 +716,9 @@
                                   },
                                   "bucks": {
                                     "type": "number"
+                                  },
+                                  "dailyRubies": {
+                                    "type": "integer"
                                   }
                                 },
                                 "required": [],
@@ -1173,6 +1246,9 @@
                               },
                               "bucks": {
                                 "type": "number"
+                              },
+                              "dailyRubies": {
+                                "type": "integer"
                               }
                             },
                             "required": [],
