@@ -16,6 +16,6 @@ test('upgrade pricing and limits match server at every legal level',()=>{for(con
  const web=await import('../src/avatars.mjs'),server=await import('../../Server/src/domain/avatars.mjs');
  assert.deepEqual(web.AVATARS,server.AVATARS);assert.equal(web.FREE_AVATARS.length,30);
  assert.equal(new Set(web.AVATARS.map(a=>a[0])).size,32);
- for(const [id,,name] of web.FREE_AVATARS){assert(web.validAvatar(id));assert(web.avatar(id).includes(name));}
+ for(const [id,,name] of web.FREE_AVATARS){assert(web.validAvatar(id));assert(web.avatar(id).includes(name));const svg=await(await import('node:fs/promises')).readFile(new URL('../src/avatar-'+id+'.svg',import.meta.url),'utf8');assert(svg.includes('<svg'));assert(!/<script|<foreignObject|<text\b/i.test(svg));assert(web.avatar(id).includes('avatar-'+id+'.svg'));}
  assert(!web.validAvatar('unknown'));
  });

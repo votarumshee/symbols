@@ -31,3 +31,5 @@ console.log('Built shared web assets (native API: '+endpoint+').');
 await fs.writeFile(path.join(web,"build.json"),JSON.stringify({apiVersion:3,contentVersion,nativeApi:endpoint,assetVersion:createHash("sha256").update(await fs.readFile(path.join(web,"client.js"))).digest("hex")},null,2));
 
 await fs.copyFile(path.join(root,'src/privacy.html'),path.join(web,'privacy.html'));
+
+await fs.copyFile(path.join(root,'src/noto-emoji-LICENSE.txt'),path.join(web,'noto-emoji-LICENSE.txt'));
