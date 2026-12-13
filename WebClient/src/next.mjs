@@ -1,5 +1,5 @@
 const playerReactions=new Map();
-import {roundRewards,rubyIcon} from './round-rewards.mjs';
+import {roundRewards,rubyIcon,pendingRoundReward,acknowledgeRound} from './round-rewards.mjs';
 import {communityUI,REACTIONS} from './community-ui.mjs';
 import {showEmail} from './email-ui.mjs';
 import {leaderboardScreen} from './leaderboard.mjs';
@@ -455,13 +455,19 @@ function resultPanel() {
   const rank = r.rank;
   return `<section class="battle-result"><h2>${game.mode === "local" ? "Победил " + esc(game.players[game.g.winner].nick) : r.won ? "Победа!" : "Поражение"}</h2>${game.tutorial ? '<p>Первая партия закончена. Если что-то осталось непонятно, открой правила.</p><button class="choice" data-rules>Правила игры</button>' : ""}<div class="winner-players">${game.players.filter((p, i) => i % 2 === game.g.winner).map((p) => `<div class="winner-player">${framedAvatar(p.avatar, p.frame, p.level ?? 1)}<strong>${esc(p.nick)}</strong></div>`).join("")}</div><p>+${r.xp} очков опыта · +${r.bucks ?? r.quests.reduce((n, id) => n + (id === "clean" ? 2 : 1), 0)} рубинов</p>${rank ? `<div class="result-rank"><div id="animated-rank">${rankBadge(rank.before.rank, "large")}</div><div class="rank-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${rank.after.progress}"><i style="--from:${rank.before.progress}%;--to:${(rank.after.rank?.index ?? -1) > (rank.before.rank?.index ?? -1) ? 100 : (rank.after.rank?.index ?? -1) < (rank.before.rank?.index ?? -1) ? 0 : rank.after.progress}%;width:${rank.after.progress}%"></i></div><p>${rank.qualifies ? "Испытание пройдено" : "Испытание не пройдено"} · ${esc(rank.before.rank?.name || "Без звания")} → ${esc(rank.after.rank?.name || "Без звания")}</p></div>` : ""}<div class="dialog-actions"><button class="primary" data-rematch>Играть ещё</button><button class="choice" data-nav="home">На главную</button></div></section>`;
 }
-function showRematch(){
+function replayRound(d){
  if(!game||game.status!=='done')return;
  const mode=game.mode==='play'?'duel':game.mode,matchSmall=game.size?.[0]===10;
- const d=modal('Что дальше?',`<p>Найти нового соперника в этом же режиме?</p><button class="primary" id="rematch-now">Играть ещё</button><button class="choice" id="rematch-menu">В меню</button>`);
- d.querySelector('#rematch-now').onclick=()=>act(async()=>{await request('start',{mode,small:matchSmall});selected=null;source=null;page='game';lastFx=revision;d.close();});
- d.querySelector('#rematch-menu').onclick=()=>{d.close();page='home';render();};
+ return act(async()=>{await request('start',{mode,small:matchSmall});selected=null;source=null;page='game';lastFx=revision;d.close();});
 }
+function roundMenu(d){acknowledgeRound(session.id,game);d.close();page='home';render();}
+function showRematch(){
+ if(!game||game.status!=='done')return;
+ const d=modal('Что дальше?',`<p>Найти нового соперника в этом же режиме?</p><button class="primary" id="rematch-now">Играть ещё</button><button class="choice" id="rematch-menu">В меню</button>`);
+ d.querySelector('#rematch-now').onclick=()=>replayRound(d);
+ d.querySelector('#rematch-menu').onclick=()=>roundMenu(d);
+}
+
 function showPlayerSymbols(index){
  const player=game?.players[index];if(!player)return;
  modal('Символы игрока',`${framedAvatar(player.avatar,player.frame,player.level??1)}<h3>${esc(player.bot?'Бот':player.nick)}</h3><p>${esc(player.rank?.name??'Без звания')} · уровень ${player.level??1}</p><div class="loadout-grid">${(player.symbols??BASE).map(t=>`<div>${icon(t)}<small>${esc(TYPES[t]?.name??t)}</small></div>`).join('')}</div>`);
@@ -513,7 +519,7 @@ async function loadMarket(append = false) {
   groups = [...map.values()];
   nextOffset = d.nextOffset;
 }
-const presentRoundReward=roundRewards({current:()=>({account:session?.id,game,page})});
+const presentRoundReward=roundRewards({current:()=>({account:session?.id,game,page}),onReplay:replayRound,onMenu:roundMenu});
 function render() {
   community.setVisible(!!profile&&page!=='game');
   if (!profile) {
@@ -551,6 +557,7 @@ function render() {
     }, 1450);
   }
   app.querySelectorAll("[data-nav]").forEach((b) => b.onclick = () => act(async () => {
+    if(b.dataset.nav==="home")acknowledgeRound(session.id,game);
     page = b.dataset.nav;
     if(page === "quests") await request('profile');
     if(page === "ranking") await loadRanking();
@@ -659,6 +666,7 @@ function render() {
   app.querySelector("#leave-game")?.addEventListener("click", () => {
     const matchId = game?.id;
     const goHome = () => {
+      acknowledgeRound(session.id,game);
       document.querySelector("#next-dialog")?.close();
       page = "home";
       selected = source = null;
@@ -806,7 +814,7 @@ async function boot() {
     loadProgress(80, "Подготавливаем игру");
     if (profile.game) {
       await request("poll");
-      if (game && game.status !== "done") page = "game";
+      if (game && (game.status !== "done"||pendingRoundReward(session.id,game))) page = "game";
     }
     loadProgress(100, "Готово");
     render();
