@@ -29,7 +29,7 @@ export function finish(s,vs,now,method='normal'){
   if(eligible&&['duel','room'].includes(s.mode)&&won&&!s.damage[seat]&&elapsed<=15000)xp=1200;
   if(method==='promo'&&won&&p.id===s.instantWinner)xp=1000;
   d.xp+=xp;syncEntitlements(d);if(s.tutorial||eligible&&s.mode==='play')d.tutorialDone=true;
-  let rank=null;if(s.mode==='trial')rank=trialResult(d,won,s.damage[seat],elapsed);
+  let rank=null;if(s.mode==='trial'&&eligible)rank=trialResult(d,won,s.damage[seat],elapsed);
   const record={id:s.id,at:now,mode:s.mode,level:s.level,opponent:s.players.filter((_,i)=>i%2!==seat%2).map(p=>p.nick).join(', '),outcome:won?'win':'loss',elapsed,damage:s.damage[seat],xp,quests:q,method};
   d.history=[record,...d.history.filter(r=>r.id!==s.id)].slice(0,100);
   s.results[p.id]={won,xp,quests:q,rank,elapsed,level:levelInfo(d.xp),bucks,dailyRubies};
