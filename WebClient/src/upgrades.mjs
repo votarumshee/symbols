@@ -1,8 +1,9 @@
+import catalog from '../../Server/content/catalog.json' with {type:'json'};
 import {TYPES} from './engine.mjs';
 import {BASE} from './economy.mjs';
 export const symbolName=t=>t==='king'?'Король':TYPES[t]?.name??t;
 export const hasSymbol=(p,t)=>t==='king'||BASE.includes(t)||(p.inventory?.[t]??0)>0;
-export function upgradePrices(t){const cap=t==='king'?500000:100000,a=[];for(let n=50;n<cap;n*=2)a.push(n);a.push(cap);return a;}
+export function upgradePrices(t){return catalog.records.filter(r=>r.category==='upgrade'&&r.payload.symbol===t).map(r=>r.payload.priceRubies);}
 export function upgradeLevel(p,t){return Math.max(0,Math.min(upgradePrices(t).length,Math.floor(p.upgrades?.[t]??0)));}
 export function upgradeInfo(p,t){const level=upgradeLevel(p,t),prices=upgradePrices(t),unlimited=t!=='king'&&!Number.isFinite(TYPES[t]?.stock);return {level,price:unlimited||level>=prices.length?null:prices[level],unlimited,value:t==='king'?100+level*10:unlimited?Infinity:TYPES[t].stock+level};}
 
