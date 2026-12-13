@@ -515,6 +515,7 @@ async function loadMarket(append = false) {
 }
 const presentRoundReward=roundRewards({current:()=>({account:session?.id,game,page})});
 function render() {
+  community.setVisible(!!profile&&page!=='game');
   if (!profile) {
     app.innerHTML = '<section class="v2-page"><h1>Символы</h1><button class="choice" id="email-login-entry">Войти по почте</button><p>' + esc(notice || "Загружаем профиль…") + '</p><button class="choice" id="retry">Повторить</button><button class="quiet" id="recovery-entry">Войти по коду</button></section>';
     app.querySelector('#email-login-entry').onclick=()=>openEmail(false);
@@ -864,8 +865,7 @@ const client = new Client({ transport, storage: clientStorage, flush: flushStora
   }
 } });
 const community=communityUI({client,command:request,modal,onReaction:r=>{if(game?.id!==r.matchId)return;playerReactions.set(r.sender,{emoji:r.emoji,expires:Date.now()+4000});if(!busy&&page==='game')render();setTimeout(()=>{if(!busy&&page==='game')render();},4100);},onInvite:async()=>{await request('profile');page='game';render();}});
-const friendsButton=document.createElement('button');friendsButton.id='friends-launcher';friendsButton.className='choice';friendsButton.textContent='Друзья';friendsButton.hidden=true;friendsButton.onclick=()=>community.open();document.body.append(friendsButton);
-setInterval(()=>{friendsButton.hidden=!profile;if(!profile)community.close();else{community.tick(game);const n=community.incomingCount();friendsButton.textContent='Друзья'+(n?' ('+n+')':'');friendsButton.classList.toggle('has-requests',n>0);}},4000);
+setInterval(()=>{if(!profile)community.close();else community.tick(game);},4000);
 client.contentVersion = __CONTENT_VERSION__;
 lifecycle((active) => client.setActive(active), () => {
   const d = document.querySelector("#next-dialog");
