@@ -8,8 +8,8 @@ export function createGame(height=28,width=20){
  const stock=()=>Object.fromEntries(Object.entries(TYPES).filter(([,t])=>Number.isFinite(t.stock)).map(([k,t])=>[k,t.stock]));
  return {width,rows:height/2,height,boards:[Array(height/2*width).fill(null),Array(height/2*width).fill(null)],hp:[100,100],maxHp:[100,100],stocks:[stock(),stock()],current:0,setup:0,pending:[],extra:0,turn:1,winner:null};
 }
-export function boostTarget(g,p,index){const t=g.boards[p][index];if(!BOOSTERS[t?.type])return null;let x=index%g.width,y=Math.floor(index/g.width);const [dx,dy]=DIRS[t.dir];for(let k=0;k<Math.max(g.width,g.rows);k++){x+=dx;y+=dy;if(x<0||x>=g.width||y<0||y>=g.rows)break;const i=y*g.width+x,target=g.boards[p][i];if(target&&!BOOSTERS[target.type])return i;}return null;}
-export function boosts(g,p,index){let n=0;for(let i=0;i<g.boards[p].length;i++){const t=g.boards[p][i];if(BOOSTERS[t?.type]&&boostTarget(g,p,i)===index)n+=BOOSTERS[t.type];}return n;}
+export function boostTarget(g,p,index){const t=g.boards[p][index];if(!BOOSTERS[t?.type])return null;let x=index%g.width,y=Math.floor(index/g.width);const [dx,dy]=DIRS[t.dir];for(let k=0;k<Math.max(g.width,g.rows);k++){x+=dx;y+=dy;if(x<0||x>=g.width||y<0||y>=g.rows)break;const i=y*g.width+x,target=g.boards[p][i];if(target&&!(target.seat!==undefined&&g.kingHp?.[target.seat]<=0)&&!BOOSTERS[target.type])return i;}return null;}
+export function boosts(g,p,index){let n=0;for(let i=0;i<g.boards[p].length;i++){const t=g.boards[p][i];if(BOOSTERS[t?.type]&&(!g.multi||t.seat===undefined||g.kingHp[t.seat]>0)&&boostTarget(g,p,i)===index)n+=BOOSTERS[t.type];}return n;}
 // Health bonuses exist only while a booster has a clear line to the king.
 export function grantKingHealth(g){if(g.multi){for(let p=0;p<2;p++)for(let i=0;i<g.boards[p].length;i++){const t=g.boards[p][i];if(t?.type!=="king")continue;const max=(g.kingBase?.[t.seat]??100)+boosts(g,p,i)*10;g.kingHp[t.seat]=Math.max(0,g.kingHp[t.seat]+max-g.kingMax[t.seat]);g.kingMax[t.seat]=max;}for(let p=0;p<2;p++){g.hp[p]=g.kingHp.reduce((n,h,i)=>n+(i%2===p?h:0),0);g.maxHp[p]=g.kingMax.reduce((n,h,i)=>n+(i%2===p&&g.kingHp[i]>0?h:0),0);}return;}for(let p=0;p<2;p++){const king=g.boards[p].findIndex(t=>t?.type==='king');const maximum=100+(king<0?0:boosts(g,p,king)*10);g.hp[p]=Math.max(0,g.hp[p]+maximum-g.maxHp[p]);g.maxHp[p]=maximum;}}
 function checkWinner(g){if(g.hp.some(h=>h<=0))g.winner=g.hp[0]<=0?1:0;}
@@ -17,11 +17,18 @@ function checkWinner(g){if(g.hp.some(h=>h<=0))g.winner=g.hp[0]<=0?1:0;}
 export function trace(g,p,index,dir){let side=p,x=index%g.width,y=Math.floor(index/g.width);let [dx,dy]=DIRS[dir];const cells=[];let crossed=false;for(let k=0;k<2*(g.width+g.rows);k++){x+=dx;y+=dy;if(x<0||x>=g.width)break;if(y<0&&!crossed){side=1-p;y=0;dy=1;crossed=true;}else if(y<0||y>=g.rows)break;cells.push({side,index:y*g.width+x});}return cells;}
 // Remaining strength is consumed by pierced blocks, as in the initial prototype.
 export function shot(g,attack,apply=false){
- const t=g.boards[attack.player][attack.index];const hits=[0,0],path=[],rewards=[],impacts=[];if(!t||!ATTACKS.includes(t.type))return {damage:0,hits,path,hitKing:false,reflected:false};
- const n=boosts(g,attack.player,attack.index),isArrow=['arrow','arrowx2'].includes(t.type);let power=isArrow?n+(t.type==='arrowx2'?1:0):3+n,damage=t.type==='arrowx2'?40+30*n:t.type==='sword'?250:t.type==='tank'?200:t.type==='laser'?100:20+30*n;
+ const piece=g.boards[attack.player][attack.index];
+ if(piece?.combo!=='mega')return singleShot(g,attack,apply);
+ const state=apply?g:structuredClone(g),combined={projectile:'laser',direction:piece.dir,impacts:[],damage:0,hits:[0,0],path:[],rewards:[],hitKing:false,reflected:false};
+ for(let beam=0;beam<3;beam++){const r=singleShot(state,attack,true);combined.damage+=r.damage;combined.hits=combined.hits.map((v,i)=>v+r.hits[i]);combined.impacts.push(...r.impacts);combined.rewards.push(...(r.rewards??[]));combined.path=r.path;combined.hitKing ||= r.hitKing;combined.reflected ||= r.reflected;if(state.winner!==null)break;}
+ return combined;
+}
+function singleShot(g,attack,apply=false){
+ const t=g.boards[attack.player][attack.index];const hits=[0,0],path=[],rewards=[],impacts=[];if(!t||!ATTACKS.includes(t.type)||(g.multi&&t.seat!==undefined&&g.kingHp[t.seat]<=0))return {damage:0,hits,path,hitKing:false,reflected:false};
+ const n=boosts(g,attack.player,attack.index),isArrow=['arrow','arrowx2'].includes(t.type);let power=isArrow?n+(t.type==='arrowx2'||t.combo==='crossbow'?1:0):3+n,damage=t.combo==='crossbow'?50+30*n:t.type==='arrowx2'?40+30*n:t.type==='sword'?250:t.type==='tank'?200:t.type==='laser'?100:20+30*n;
  let owner=attack.player,reflected=false,route=trace(g,attack.player,attack.index,t.dir),cursor=0;
  const destroyed=new Set();let circles=0;
- while(cursor<route.length){const c=route[cursor++];path.push({...c,reflected});const key=c.side+':'+c.index;const target=destroyed.has(key)?null:g.boards[c.side][c.index];if(!target)continue;
+ while(cursor<route.length){const c=route[cursor++];path.push({...c,reflected});const key=c.side+':'+c.index;const target=destroyed.has(key)?null:g.boards[c.side][c.index];if(!target||(g.multi&&target.seat!==undefined&&g.kingHp[target.seat]<=0))continue;
   if(t.type==='sword'&&(BOOSTERS[target.type]||['smile','circle','electricity','feedback'].includes(target.type))){if(target.type==='circle'&&circles>=2){impacts.push({...c,reflected,kind:'blocked'});break;}if(target.type==='circle')circles++;impacts.push({...c,reflected,kind:'destroyed',symbol:target.type});destroyed.add(key);if(c.side!==owner&&['smile','circle'].includes(target.type))rewards.push({owner,quest:target.type==='circle'?'breach':'smile'});if(apply)g.boards[c.side][c.index]=null;damage=Math.max(0,damage-50);if(!damage)break;continue;}
   if(target.type==='electricity'){impacts.push({...c,reflected,kind:'blocked'});break;}
   if(BOOSTERS[target.type]){const strength=isArrow?power:power-3;const destroys=target.type==='point'||target.type==='inspect'&&(!isArrow||strength>=3)||target.type==='powerful'&&(t.type==='tank'||t.type==='laser'&&strength>=2||isArrow&&strength>=5);impacts.push({...c,reflected,kind:destroys?'destroyed':'blocked'});if(destroys){destroyed.add(key);if(apply)g.boards[c.side][c.index]=null;if(t.type==='tank')continue;}break;}
@@ -38,7 +45,7 @@ export function shot(g,attack,apply=false){
    }else need=target.type==='smile'?(t.type==='tank'?1:1+b):(isArrow?Infinity:3+b);
    if(power<need){impacts.push({...c,reflected,kind:'blocked'});break;}
    impacts.push({...c,reflected,kind:'destroyed',symbol:target.type});power-=need;destroyed.add(key);if(c.side!==owner&&['smile','circle'].includes(target.type))rewards.push({owner,quest:target.type==='circle'?'breach':'smile'});if(apply)g.boards[c.side][c.index]=null;
-   if(isArrow)damage=Math.max(0,damage-(target.type==='circle'?100:30));
+   if(isArrow&&t.combo!=='crossbow')damage=Math.max(0,damage-(target.type==='circle'?100:30));
    if(t.type==='laser'&&target.type==='feedback')damage=50;
   }else if(target.type==='king'){
    if(c.side!==owner){impacts.push({...c,reflected,kind:'king',damage});hits[c.side]+=damage;if(t.type==='arrow'&&damage>0)rewards.push({owner,quest:'arrow'});if(apply){if(g.multi){g.kingHp[target.seat]=Math.max(0,g.kingHp[target.seat]-damage);if(!g.kingHp[target.seat])g.boards[c.side][c.index]=null;}else g.hp[c.side]=Math.max(0,g.hp[c.side]-damage);}}break;
@@ -57,7 +64,7 @@ export function action(g,a){
   if(!existing||existing.type==='king')throw Error('Можно удалить свой символ, кроме короля');g.boards[p][a.index]=null;g.pending=g.pending.filter(v=>!(v.player===p&&v.index===a.index));grantKingHealth(g);checkWinner(g);return {events,free:true};
  }
  if(existing)throw Error('Эта клетка занята');if(a.type==='teleport'){if(!Number.isInteger(a.source)||a.source<0||a.source>=g.boards[p].length)throw Error('Выбери свой символ');const source=g.boards[p][a.source];if(!source||source.type==='king')throw Error('Нельзя переносить короля или пустую клетку');if(DIRECTED.includes(source.type)&&(!Number.isInteger(a.dir)||a.dir<0||a.dir>7))throw Error('Выбери направление');teleportSource=a.source;teleportPiece=source;teleportPending=g.pending.filter(v=>v.player===p&&v.index===a.source);g.pending=g.pending.filter(v=>!(v.player===p&&v.index===a.source));g.boards[p][a.source]=null;g.stocks[p].teleport--;a={...a,type:source.type};}if(DIRECTED.includes(a.type)&&(!Number.isInteger(a.dir)||a.dir<0||a.dir>7))throw Error('Выбери направление');
- g.boards[p][a.index]={type:a.type,dir:a.dir??0,spent:false,...(g.multi?{seat:g.actor}:{})};if(teleportSource===null&&a.type in g.stocks[p])g.stocks[p][a.type]--;grantKingHealth(g);
+ g.boards[p][a.index]={type:a.type,dir:a.dir??0,spent:false,...(teleportPiece?.combo?{combo:teleportPiece.combo}:{}),...(g.multi?{seat:g.actor}:{})};if(teleportSource===null&&a.type in g.stocks[p])g.stocks[p][a.type]--;grantKingHealth(g);
  const attacking=ATTACKS.includes(a.type),incoming=g.pending.filter(v=>v.player!==p);g.pending=g.pending.filter(v=>v.player===p);let hurt=false;
  for(const at of incoming){const result=shot(g,at,true);events.push({...result,player:at.player,actor:at.actor??at.player});if(result.hits[p]>0)hurt=true;const piece=g.boards[at.player][at.index];if(piece?.type==='tank')g.boards[at.player][at.index]=null;else if(piece)piece.spent=true;if(g.hp.some(h=>h<=0))break;}
  if(g.hp.some(h=>h<=0)){g.winner=g.hp[0]<=0?1:0;return {events};}
