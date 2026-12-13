@@ -269,9 +269,9 @@ function quests() {
 }
 async function showWheel(){
  await request('profile');
- const free=profile.daily?.freeSpin??true,prizes=profile.daily?.wheelPrizes??[5,10,15,20,25,50];
- const d=modal('Колесо фортуны',`<p>Один бесплатный спин в день. Следующие — 25 рубинов. Каждый сектор имеет одинаковый шанс.</p><div class="fortune-wheel">${prizes.map((n,i)=>`<span style="--sector:${i}">${n} 💎</span>`).join('')}</div><p id="wheel-result" role="status">${profile.wheel?.lastPrize?'Последний выигрыш: '+profile.wheel.lastPrize+' рубинов':''}</p><button class="primary" id="spin-wheel">${free?'Крутить бесплатно':'Крутить за 25 рубинов'}</button>`);
- d.querySelector('#spin-wheel').onclick=()=>act(async()=>{d.querySelector('.fortune-wheel').classList.add('spinning');let result;try{result=await request('wheel',{free});}catch(e){await showWheel();throw e;}await new Promise(r=>setTimeout(r,900));await showWheel();document.querySelector('#wheel-result').textContent='Выигрыш: '+result.prize+' рубинов!';});
+ const free=profile.daily?.freeSpin??true,prizes=profile.daily?.wheelPrizes??[5,10,15,20,25,50],last=prizes.indexOf(profile.wheel?.lastPrize),angle=last<0?0:-(last*60+30);
+ const d=modal('Колесо фортуны',`<p>Один бесплатный спин в день. Следующие — 25 рубинов. Каждый сектор имеет одинаковый шанс.</p><div class="wheel-frame"><div class="fortune-wheel" style="--wheel-angle:${angle}deg">${prizes.map((n,i)=>`<span data-wheel-prize="${n}" style="--sector:${i}">${n} 💎</span>`).join('')}</div></div><p id="wheel-result" role="status">${profile.wheel?.lastPrize?'Последний выигрыш: '+profile.wheel.lastPrize+' рубинов':''}</p><button class="primary" id="spin-wheel">${free?'Крутить бесплатно':'Крутить за 25 рубинов'}</button>`);
+ d.querySelector('#spin-wheel').onclick=()=>act(async()=>{const wheel=d.querySelector('.fortune-wheel');d.querySelector('#spin-wheel').textContent='Крутим…';let result;try{result=await request('wheel',{free});}catch(e){await showWheel();throw e;}wheel.style.setProperty('--wheel-angle',(720-prizes.indexOf(result.prize)*60-30)+'deg');await new Promise(r=>setTimeout(r,950));await showWheel();document.querySelector('#wheel-result').textContent='Выигрыш: '+result.prize+' рубинов!';});
 }
 
 function showItem(t) {
