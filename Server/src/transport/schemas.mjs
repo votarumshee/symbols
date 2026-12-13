@@ -21,7 +21,7 @@ export const commandSchemas={
  leave:{...obj({matchId:str(),revision}),required:['matchId','revision']},
  sell:{...obj({symbol:str(20),skin:str(30),price:{type:'string',pattern:'^[0-9]{1,14}([.,][0-9]{1,2})?$'},quantity:{type:'integer',minimum:1,maximum:100}}),required:['symbol','price']},
  buy:{...obj({id:str()}),required:['id']},cancel:{...obj({id:str()}),required:['id']},
- upgrade:{...obj({symbol:str(20),level:{type:'integer',minimum:0,maximum:30},max:{type:'boolean'}}),required:['symbol','level']},
+ upgrade:{...obj({symbol:str(20),level:{type:'integer',minimum:0,maximum:30},max:{type:'boolean',description:'Buy all remaining upgrades to the existing cap, atomically; insufficient funds reject the whole purchase.'}}),required:['symbol','level']},
  frame:{...obj({frame:{anyOf:[{type:'integer',minimum:1,maximum:30},{type:'null'}]}}),required:['frame']},
  nickname:{...obj({nick:str(20)}),required:['nick']},
  avatar:{...obj({avatar:str(30)}),required:['avatar']},'buy-avatar':{...obj({avatar:str(30)}),required:['avatar']},

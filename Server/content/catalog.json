@@ -4854,7 +4854,7 @@
       "payload": {
         "symbol": "king",
         "level": 2,
-        "priceRubies": 100,
+        "priceRubies": 233,
         "increment": 10
       }
     },
@@ -4864,7 +4864,7 @@
       "payload": {
         "symbol": "king",
         "level": 3,
-        "priceRubies": 200,
+        "priceRubies": 417,
         "increment": 10
       }
     },
@@ -4874,7 +4874,7 @@
       "payload": {
         "symbol": "king",
         "level": 4,
-        "priceRubies": 400,
+        "priceRubies": 600,
         "increment": 10
       }
     },
@@ -4884,7 +4884,7 @@
       "payload": {
         "symbol": "king",
         "level": 5,
-        "priceRubies": 800,
+        "priceRubies": 783,
         "increment": 10
       }
     },
@@ -4894,7 +4894,7 @@
       "payload": {
         "symbol": "king",
         "level": 6,
-        "priceRubies": 1600,
+        "priceRubies": 967,
         "increment": 10
       }
     },
@@ -4904,7 +4904,7 @@
       "payload": {
         "symbol": "king",
         "level": 7,
-        "priceRubies": 3200,
+        "priceRubies": 1150,
         "increment": 10
       }
     },
@@ -4914,7 +4914,7 @@
       "payload": {
         "symbol": "king",
         "level": 8,
-        "priceRubies": 6400,
+        "priceRubies": 1333,
         "increment": 10
       }
     },
@@ -4924,7 +4924,7 @@
       "payload": {
         "symbol": "king",
         "level": 9,
-        "priceRubies": 12800,
+        "priceRubies": 1517,
         "increment": 10
       }
     },
@@ -4934,7 +4934,7 @@
       "payload": {
         "symbol": "king",
         "level": 10,
-        "priceRubies": 25600,
+        "priceRubies": 1700,
         "increment": 10
       }
     },
@@ -4944,7 +4944,7 @@
       "payload": {
         "symbol": "king",
         "level": 11,
-        "priceRubies": 51200,
+        "priceRubies": 1883,
         "increment": 10
       }
     },
@@ -4954,7 +4954,7 @@
       "payload": {
         "symbol": "king",
         "level": 12,
-        "priceRubies": 102400,
+        "priceRubies": 2067,
         "increment": 10
       }
     },
@@ -4964,7 +4964,7 @@
       "payload": {
         "symbol": "king",
         "level": 13,
-        "priceRubies": 204800,
+        "priceRubies": 2250,
         "increment": 10
       }
     },
@@ -4974,7 +4974,7 @@
       "payload": {
         "symbol": "king",
         "level": 14,
-        "priceRubies": 409600,
+        "priceRubies": 2433,
         "increment": 10
       }
     },
@@ -4984,7 +4984,7 @@
       "payload": {
         "symbol": "king",
         "level": 15,
-        "priceRubies": 500000,
+        "priceRubies": 2617,
         "increment": 10
       }
     },
@@ -5004,7 +5004,7 @@
       "payload": {
         "symbol": "arrowx2",
         "level": 2,
-        "priceRubies": 100,
+        "priceRubies": 116,
         "increment": 1
       }
     },
@@ -5014,7 +5014,7 @@
       "payload": {
         "symbol": "arrowx2",
         "level": 3,
-        "priceRubies": 200,
+        "priceRubies": 184,
         "increment": 1
       }
     },
@@ -5024,7 +5024,7 @@
       "payload": {
         "symbol": "arrowx2",
         "level": 4,
-        "priceRubies": 400,
+        "priceRubies": 250,
         "increment": 1
       }
     },
@@ -5034,7 +5034,7 @@
       "payload": {
         "symbol": "arrowx2",
         "level": 5,
-        "priceRubies": 800,
+        "priceRubies": 316,
         "increment": 1
       }
     },
@@ -5044,7 +5044,7 @@
       "payload": {
         "symbol": "arrowx2",
         "level": 6,
-        "priceRubies": 1600,
+        "priceRubies": 384,
         "increment": 1
       }
     },
@@ -5054,7 +5054,7 @@
       "payload": {
         "symbol": "arrowx2",
         "level": 7,
-        "priceRubies": 3200,
+        "priceRubies": 450,
         "increment": 1
       }
     },
@@ -5064,7 +5064,7 @@
       "payload": {
         "symbol": "arrowx2",
         "level": 8,
-        "priceRubies": 6400,
+        "priceRubies": 516,
         "increment": 1
       }
     },
@@ -5074,7 +5074,7 @@
       "payload": {
         "symbol": "arrowx2",
         "level": 9,
-        "priceRubies": 12800,
+        "priceRubies": 584,
         "increment": 1
       }
     },
@@ -5084,7 +5084,7 @@
       "payload": {
         "symbol": "arrowx2",
         "level": 10,
-        "priceRubies": 25600,
+        "priceRubies": 650,
         "increment": 1
       }
     },
@@ -5094,7 +5094,7 @@
       "payload": {
         "symbol": "arrowx2",
         "level": 11,
-        "priceRubies": 51200,
+        "priceRubies": 716,
         "increment": 1
       }
     },
@@ -5104,7 +5104,7 @@
       "payload": {
         "symbol": "arrowx2",
         "level": 12,
-        "priceRubies": 100000,
+        "priceRubies": 784,
         "increment": 1
       }
     },
@@ -5124,7 +5124,7 @@
       "payload": {
         "symbol": "sword",
         "level": 2,
-        "priceRubies": 100,
+        "priceRubies": 268,
         "increment": 1
       }
     },
@@ -5134,7 +5134,7 @@
       "payload": {
         "symbol": "sword",
         "level": 3,
-        "priceRubies": 200,
+        "priceRubies": 486,
         "increment": 1
       }
     },
@@ -5144,7 +5144,7 @@
       "payload": {
         "symbol": "sword",
         "level": 4,
-        "priceRubies": 400,
+        "priceRubies": 705,
         "increment": 1
       }
     },
@@ -5154,7 +5154,7 @@
       "payload": {
         "symbol": "sword",
         "level": 5,
-        "priceRubies": 800,
+        "priceRubies": 922,
         "increment": 1
       }
     },
@@ -5164,7 +5164,7 @@
       "payload": {
         "symbol": "sword",
         "level": 6,
-        "priceRubies": 1600,
+        "priceRubies": 1141,
         "increment": 1
       }
     },
@@ -5174,7 +5174,7 @@
       "payload": {
         "symbol": "sword",
         "level": 7,
-        "priceRubies": 3200,
+        "priceRubies": 1359,
         "increment": 1
       }
     },
@@ -5184,7 +5184,7 @@
       "payload": {
         "symbol": "sword",
         "level": 8,
-        "priceRubies": 6400,
+        "priceRubies": 1578,
         "increment": 1
       }
     },
@@ -5194,7 +5194,7 @@
       "payload": {
         "symbol": "sword",
         "level": 9,
-        "priceRubies": 12800,
+        "priceRubies": 1795,
         "increment": 1
       }
     },
@@ -5204,7 +5204,7 @@
       "payload": {
         "symbol": "sword",
         "level": 10,
-        "priceRubies": 25600,
+        "priceRubies": 2014,
         "increment": 1
       }
     },
@@ -5214,7 +5214,7 @@
       "payload": {
         "symbol": "sword",
         "level": 11,
-        "priceRubies": 51200,
+        "priceRubies": 2232,
         "increment": 1
       }
     },
@@ -5224,7 +5224,7 @@
       "payload": {
         "symbol": "sword",
         "level": 12,
-        "priceRubies": 100000,
+        "priceRubies": 2450,
         "increment": 1
       }
     },
@@ -5244,7 +5244,7 @@
       "payload": {
         "symbol": "electricity",
         "level": 2,
-        "priceRubies": 100,
+        "priceRubies": 162,
         "increment": 1
       }
     },
@@ -5254,7 +5254,7 @@
       "payload": {
         "symbol": "electricity",
         "level": 3,
-        "priceRubies": 200,
+        "priceRubies": 274,
         "increment": 1
       }
     },
@@ -5264,7 +5264,7 @@
       "payload": {
         "symbol": "electricity",
         "level": 4,
-        "priceRubies": 400,
+        "priceRubies": 386,
         "increment": 1
       }
     },
@@ -5274,7 +5274,7 @@
       "payload": {
         "symbol": "electricity",
         "level": 5,
-        "priceRubies": 800,
+        "priceRubies": 499,
         "increment": 1
       }
     },
@@ -5284,7 +5284,7 @@
       "payload": {
         "symbol": "electricity",
         "level": 6,
-        "priceRubies": 1600,
+        "priceRubies": 610,
         "increment": 1
       }
     },
@@ -5294,7 +5294,7 @@
       "payload": {
         "symbol": "electricity",
         "level": 7,
-        "priceRubies": 3200,
+        "priceRubies": 723,
         "increment": 1
       }
     },
@@ -5304,7 +5304,7 @@
       "payload": {
         "symbol": "electricity",
         "level": 8,
-        "priceRubies": 6400,
+        "priceRubies": 835,
         "increment": 1
       }
     },
@@ -5314,7 +5314,7 @@
       "payload": {
         "symbol": "electricity",
         "level": 9,
-        "priceRubies": 12800,
+        "priceRubies": 947,
         "increment": 1
       }
     },
@@ -5324,7 +5324,7 @@
       "payload": {
         "symbol": "electricity",
         "level": 10,
-        "priceRubies": 25600,
+        "priceRubies": 1059,
         "increment": 1
       }
     },
@@ -5334,7 +5334,7 @@
       "payload": {
         "symbol": "electricity",
         "level": 11,
-        "priceRubies": 51200,
+        "priceRubies": 1171,
         "increment": 1
       }
     },
@@ -5344,7 +5344,7 @@
       "payload": {
         "symbol": "electricity",
         "level": 12,
-        "priceRubies": 100000,
+        "priceRubies": 1284,
         "increment": 1
       }
     },
@@ -5364,7 +5364,7 @@
       "payload": {
         "symbol": "laser",
         "level": 2,
-        "priceRubies": 100,
+        "priceRubies": 177,
         "increment": 1
       }
     },
@@ -5374,7 +5374,7 @@
       "payload": {
         "symbol": "laser",
         "level": 3,
-        "priceRubies": 200,
+        "priceRubies": 304,
         "increment": 1
       }
     },
@@ -5384,7 +5384,7 @@
       "payload": {
         "symbol": "laser",
         "level": 4,
-        "priceRubies": 400,
+        "priceRubies": 432,
         "increment": 1
       }
     },
@@ -5394,7 +5394,7 @@
       "payload": {
         "symbol": "laser",
         "level": 5,
-        "priceRubies": 800,
+        "priceRubies": 559,
         "increment": 1
       }
     },
@@ -5404,7 +5404,7 @@
       "payload": {
         "symbol": "laser",
         "level": 6,
-        "priceRubies": 1600,
+        "priceRubies": 687,
         "increment": 1
       }
     },
@@ -5414,7 +5414,7 @@
       "payload": {
         "symbol": "laser",
         "level": 7,
-        "priceRubies": 3200,
+        "priceRubies": 813,
         "increment": 1
       }
     },
@@ -5424,7 +5424,7 @@
       "payload": {
         "symbol": "laser",
         "level": 8,
-        "priceRubies": 6400,
+        "priceRubies": 941,
         "increment": 1
       }
     },
@@ -5434,7 +5434,7 @@
       "payload": {
         "symbol": "laser",
         "level": 9,
-        "priceRubies": 12800,
+        "priceRubies": 1068,
         "increment": 1
       }
     },
@@ -5444,7 +5444,7 @@
       "payload": {
         "symbol": "laser",
         "level": 10,
-        "priceRubies": 25600,
+        "priceRubies": 1196,
         "increment": 1
       }
     },
@@ -5454,7 +5454,7 @@
       "payload": {
         "symbol": "laser",
         "level": 11,
-        "priceRubies": 51200,
+        "priceRubies": 1323,
         "increment": 1
       }
     },
@@ -5464,7 +5464,7 @@
       "payload": {
         "symbol": "laser",
         "level": 12,
-        "priceRubies": 100000,
+        "priceRubies": 1450,
         "increment": 1
       }
     },
@@ -5484,7 +5484,7 @@
       "payload": {
         "symbol": "circle",
         "level": 2,
-        "priceRubies": 100,
+        "priceRubies": 116,
         "increment": 1
       }
     },
@@ -5494,7 +5494,7 @@
       "payload": {
         "symbol": "circle",
         "level": 3,
-        "priceRubies": 200,
+        "priceRubies": 184,
         "increment": 1
       }
     },
@@ -5504,7 +5504,7 @@
       "payload": {
         "symbol": "circle",
         "level": 4,
-        "priceRubies": 400,
+        "priceRubies": 250,
         "increment": 1
       }
     },
@@ -5514,7 +5514,7 @@
       "payload": {
         "symbol": "circle",
         "level": 5,
-        "priceRubies": 800,
+        "priceRubies": 316,
         "increment": 1
       }
     },
@@ -5524,7 +5524,7 @@
       "payload": {
         "symbol": "circle",
         "level": 6,
-        "priceRubies": 1600,
+        "priceRubies": 384,
         "increment": 1
       }
     },
@@ -5534,7 +5534,7 @@
       "payload": {
         "symbol": "circle",
         "level": 7,
-        "priceRubies": 3200,
+        "priceRubies": 450,
         "increment": 1
       }
     },
@@ -5544,7 +5544,7 @@
       "payload": {
         "symbol": "circle",
         "level": 8,
-        "priceRubies": 6400,
+        "priceRubies": 516,
         "increment": 1
       }
     },
@@ -5554,7 +5554,7 @@
       "payload": {
         "symbol": "circle",
         "level": 9,
-        "priceRubies": 12800,
+        "priceRubies": 584,
         "increment": 1
       }
     },
@@ -5564,7 +5564,7 @@
       "payload": {
         "symbol": "circle",
         "level": 10,
-        "priceRubies": 25600,
+        "priceRubies": 650,
         "increment": 1
       }
     },
@@ -5574,7 +5574,7 @@
       "payload": {
         "symbol": "circle",
         "level": 11,
-        "priceRubies": 51200,
+        "priceRubies": 716,
         "increment": 1
       }
     },
@@ -5584,7 +5584,7 @@
       "payload": {
         "symbol": "circle",
         "level": 12,
-        "priceRubies": 100000,
+        "priceRubies": 784,
         "increment": 1
       }
     },
@@ -5604,7 +5604,7 @@
       "payload": {
         "symbol": "feedback",
         "level": 2,
-        "priceRubies": 100,
+        "priceRubies": 162,
         "increment": 1
       }
     },
@@ -5614,7 +5614,7 @@
       "payload": {
         "symbol": "feedback",
         "level": 3,
-        "priceRubies": 200,
+        "priceRubies": 274,
         "increment": 1
       }
     },
@@ -5624,7 +5624,7 @@
       "payload": {
         "symbol": "feedback",
         "level": 4,
-        "priceRubies": 400,
+        "priceRubies": 386,
         "increment": 1
       }
     },
@@ -5634,7 +5634,7 @@
       "payload": {
         "symbol": "feedback",
         "level": 5,
-        "priceRubies": 800,
+        "priceRubies": 499,
         "increment": 1
       }
     },
@@ -5644,7 +5644,7 @@
       "payload": {
         "symbol": "feedback",
         "level": 6,
-        "priceRubies": 1600,
+        "priceRubies": 610,
         "increment": 1
       }
     },
@@ -5654,7 +5654,7 @@
       "payload": {
         "symbol": "feedback",
         "level": 7,
-        "priceRubies": 3200,
+        "priceRubies": 723,
         "increment": 1
       }
     },
@@ -5664,7 +5664,7 @@
       "payload": {
         "symbol": "feedback",
         "level": 8,
-        "priceRubies": 6400,
+        "priceRubies": 835,
         "increment": 1
       }
     },
@@ -5674,7 +5674,7 @@
       "payload": {
         "symbol": "feedback",
         "level": 9,
-        "priceRubies": 12800,
+        "priceRubies": 947,
         "increment": 1
       }
     },
@@ -5684,7 +5684,7 @@
       "payload": {
         "symbol": "feedback",
         "level": 10,
-        "priceRubies": 25600,
+        "priceRubies": 1059,
         "increment": 1
       }
     },
@@ -5694,7 +5694,7 @@
       "payload": {
         "symbol": "feedback",
         "level": 11,
-        "priceRubies": 51200,
+        "priceRubies": 1171,
         "increment": 1
       }
     },
@@ -5704,7 +5704,7 @@
       "payload": {
         "symbol": "feedback",
         "level": 12,
-        "priceRubies": 100000,
+        "priceRubies": 1284,
         "increment": 1
       }
     },
@@ -5724,7 +5724,7 @@
       "payload": {
         "symbol": "tank",
         "level": 2,
-        "priceRubies": 100,
+        "priceRubies": 207,
         "increment": 1
       }
     },
@@ -5734,7 +5734,7 @@
       "payload": {
         "symbol": "tank",
         "level": 3,
-        "priceRubies": 200,
+        "priceRubies": 365,
         "increment": 1
       }
     },
@@ -5744,7 +5744,7 @@
       "payload": {
         "symbol": "tank",
         "level": 4,
-        "priceRubies": 400,
+        "priceRubies": 523,
         "increment": 1
       }
     },
@@ -5754,7 +5754,7 @@
       "payload": {
         "symbol": "tank",
         "level": 5,
-        "priceRubies": 800,
+        "priceRubies": 680,
         "increment": 1
       }
     },
@@ -5764,7 +5764,7 @@
       "payload": {
         "symbol": "tank",
         "level": 6,
-        "priceRubies": 1600,
+        "priceRubies": 838,
         "increment": 1
       }
     },
@@ -5774,7 +5774,7 @@
       "payload": {
         "symbol": "tank",
         "level": 7,
-        "priceRubies": 3200,
+        "priceRubies": 996,
         "increment": 1
       }
     },
@@ -5784,7 +5784,7 @@
       "payload": {
         "symbol": "tank",
         "level": 8,
-        "priceRubies": 6400,
+        "priceRubies": 1153,
         "increment": 1
       }
     },
@@ -5794,7 +5794,7 @@
       "payload": {
         "symbol": "tank",
         "level": 9,
-        "priceRubies": 12800,
+        "priceRubies": 1310,
         "increment": 1
       }
     },
@@ -5804,7 +5804,7 @@
       "payload": {
         "symbol": "tank",
         "level": 10,
-        "priceRubies": 25600,
+        "priceRubies": 1468,
         "increment": 1
       }
     },
@@ -5814,7 +5814,7 @@
       "payload": {
         "symbol": "tank",
         "level": 11,
-        "priceRubies": 51200,
+        "priceRubies": 1626,
         "increment": 1
       }
     },
@@ -5824,7 +5824,7 @@
       "payload": {
         "symbol": "tank",
         "level": 12,
-        "priceRubies": 100000,
+        "priceRubies": 1784,
         "increment": 1
       }
     },
@@ -5844,7 +5844,7 @@
       "payload": {
         "symbol": "inspect",
         "level": 2,
-        "priceRubies": 100,
+        "priceRubies": 116,
         "increment": 1
       }
     },
@@ -5854,7 +5854,7 @@
       "payload": {
         "symbol": "inspect",
         "level": 3,
-        "priceRubies": 200,
+        "priceRubies": 184,
         "increment": 1
       }
     },
@@ -5864,7 +5864,7 @@
       "payload": {
         "symbol": "inspect",
         "level": 4,
-        "priceRubies": 400,
+        "priceRubies": 250,
         "increment": 1
       }
     },
@@ -5874,7 +5874,7 @@
       "payload": {
         "symbol": "inspect",
         "level": 5,
-        "priceRubies": 800,
+        "priceRubies": 316,
         "increment": 1
       }
     },
@@ -5884,7 +5884,7 @@
       "payload": {
         "symbol": "inspect",
         "level": 6,
-        "priceRubies": 1600,
+        "priceRubies": 384,
         "increment": 1
       }
     },
@@ -5894,7 +5894,7 @@
       "payload": {
         "symbol": "inspect",
         "level": 7,
-        "priceRubies": 3200,
+        "priceRubies": 450,
         "increment": 1
       }
     },
@@ -5904,7 +5904,7 @@
       "payload": {
         "symbol": "inspect",
         "level": 8,
-        "priceRubies": 6400,
+        "priceRubies": 516,
         "increment": 1
       }
     },
@@ -5914,7 +5914,7 @@
       "payload": {
         "symbol": "inspect",
         "level": 9,
-        "priceRubies": 12800,
+        "priceRubies": 584,
         "increment": 1
       }
     },
@@ -5924,7 +5924,7 @@
       "payload": {
         "symbol": "inspect",
         "level": 10,
-        "priceRubies": 25600,
+        "priceRubies": 650,
         "increment": 1
       }
     },
@@ -5934,7 +5934,7 @@
       "payload": {
         "symbol": "inspect",
         "level": 11,
-        "priceRubies": 51200,
+        "priceRubies": 716,
         "increment": 1
       }
     },
@@ -5944,7 +5944,7 @@
       "payload": {
         "symbol": "inspect",
         "level": 12,
-        "priceRubies": 100000,
+        "priceRubies": 784,
         "increment": 1
       }
     },
@@ -5964,7 +5964,7 @@
       "payload": {
         "symbol": "powerful",
         "level": 2,
-        "priceRubies": 100,
+        "priceRubies": 192,
         "increment": 1
       }
     },
@@ -5974,7 +5974,7 @@
       "payload": {
         "symbol": "powerful",
         "level": 3,
-        "priceRubies": 200,
+        "priceRubies": 335,
         "increment": 1
       }
     },
@@ -5984,7 +5984,7 @@
       "payload": {
         "symbol": "powerful",
         "level": 4,
-        "priceRubies": 400,
+        "priceRubies": 477,
         "increment": 1
       }
     },
@@ -5994,7 +5994,7 @@
       "payload": {
         "symbol": "powerful",
         "level": 5,
-        "priceRubies": 800,
+        "priceRubies": 620,
         "increment": 1
       }
     },
@@ -6004,7 +6004,7 @@
       "payload": {
         "symbol": "powerful",
         "level": 6,
-        "priceRubies": 1600,
+        "priceRubies": 762,
         "increment": 1
       }
     },
@@ -6014,7 +6014,7 @@
       "payload": {
         "symbol": "powerful",
         "level": 7,
-        "priceRubies": 3200,
+        "priceRubies": 904,
         "increment": 1
       }
     },
@@ -6024,7 +6024,7 @@
       "payload": {
         "symbol": "powerful",
         "level": 8,
-        "priceRubies": 6400,
+        "priceRubies": 1047,
         "increment": 1
       }
     },
@@ -6034,7 +6034,7 @@
       "payload": {
         "symbol": "powerful",
         "level": 9,
-        "priceRubies": 12800,
+        "priceRubies": 1190,
         "increment": 1
       }
     },
@@ -6044,7 +6044,7 @@
       "payload": {
         "symbol": "powerful",
         "level": 10,
-        "priceRubies": 25600,
+        "priceRubies": 1332,
         "increment": 1
       }
     },
@@ -6054,7 +6054,7 @@
       "payload": {
         "symbol": "powerful",
         "level": 11,
-        "priceRubies": 51200,
+        "priceRubies": 1474,
         "increment": 1
       }
     },
@@ -6064,7 +6064,7 @@
       "payload": {
         "symbol": "powerful",
         "level": 12,
-        "priceRubies": 100000,
+        "priceRubies": 1617,
         "increment": 1
       }
     },
@@ -6084,7 +6084,7 @@
       "payload": {
         "symbol": "angry",
         "level": 2,
-        "priceRubies": 100,
+        "priceRubies": 86,
         "increment": 1
       }
     },
@@ -6094,7 +6094,7 @@
       "payload": {
         "symbol": "angry",
         "level": 3,
-        "priceRubies": 200,
+        "priceRubies": 123,
         "increment": 1
       }
     },
@@ -6104,7 +6104,7 @@
       "payload": {
         "symbol": "angry",
         "level": 4,
-        "priceRubies": 400,
+        "priceRubies": 159,
         "increment": 1
       }
     },
@@ -6114,7 +6114,7 @@
       "payload": {
         "symbol": "angry",
         "level": 5,
-        "priceRubies": 800,
+        "priceRubies": 195,
         "increment": 1
       }
     },
@@ -6124,7 +6124,7 @@
       "payload": {
         "symbol": "angry",
         "level": 6,
-        "priceRubies": 1600,
+        "priceRubies": 232,
         "increment": 1
       }
     },
@@ -6134,7 +6134,7 @@
       "payload": {
         "symbol": "angry",
         "level": 7,
-        "priceRubies": 3200,
+        "priceRubies": 268,
         "increment": 1
       }
     },
@@ -6144,7 +6144,7 @@
       "payload": {
         "symbol": "angry",
         "level": 8,
-        "priceRubies": 6400,
+        "priceRubies": 305,
         "increment": 1
       }
     },
@@ -6154,7 +6154,7 @@
       "payload": {
         "symbol": "angry",
         "level": 9,
-        "priceRubies": 12800,
+        "priceRubies": 341,
         "increment": 1
       }
     },
@@ -6164,7 +6164,7 @@
       "payload": {
         "symbol": "angry",
         "level": 10,
-        "priceRubies": 25600,
+        "priceRubies": 377,
         "increment": 1
       }
     },
@@ -6174,7 +6174,7 @@
       "payload": {
         "symbol": "angry",
         "level": 11,
-        "priceRubies": 51200,
+        "priceRubies": 414,
         "increment": 1
       }
     },
@@ -6184,7 +6184,7 @@
       "payload": {
         "symbol": "angry",
         "level": 12,
-        "priceRubies": 100000,
+        "priceRubies": 450,
         "increment": 1
       }
     },
@@ -6204,7 +6204,7 @@
       "payload": {
         "symbol": "teleport",
         "level": 2,
-        "priceRubies": 100,
+        "priceRubies": 146,
         "increment": 1
       }
     },
@@ -6214,7 +6214,7 @@
       "payload": {
         "symbol": "teleport",
         "level": 3,
-        "priceRubies": 200,
+        "priceRubies": 244,
         "increment": 1
       }
     },
@@ -6224,7 +6224,7 @@
       "payload": {
         "symbol": "teleport",
         "level": 4,
-        "priceRubies": 400,
+        "priceRubies": 341,
         "increment": 1
       }
     },
@@ -6234,7 +6234,7 @@
       "payload": {
         "symbol": "teleport",
         "level": 5,
-        "priceRubies": 800,
+        "priceRubies": 438,
         "increment": 1
       }
     },
@@ -6244,7 +6244,7 @@
       "payload": {
         "symbol": "teleport",
         "level": 6,
-        "priceRubies": 1600,
+        "priceRubies": 535,
         "increment": 1
       }
     },
@@ -6254,7 +6254,7 @@
       "payload": {
         "symbol": "teleport",
         "level": 7,
-        "priceRubies": 3200,
+        "priceRubies": 632,
         "increment": 1
       }
     },
@@ -6264,7 +6264,7 @@
       "payload": {
         "symbol": "teleport",
         "level": 8,
-        "priceRubies": 6400,
+        "priceRubies": 729,
         "increment": 1
       }
     },
@@ -6274,7 +6274,7 @@
       "payload": {
         "symbol": "teleport",
         "level": 9,
-        "priceRubies": 12800,
+        "priceRubies": 825,
         "increment": 1
       }
     },
@@ -6284,7 +6284,7 @@
       "payload": {
         "symbol": "teleport",
         "level": 10,
-        "priceRubies": 25600,
+        "priceRubies": 923,
         "increment": 1
       }
     },
@@ -6294,7 +6294,7 @@
       "payload": {
         "symbol": "teleport",
         "level": 11,
-        "priceRubies": 51200,
+        "priceRubies": 1020,
         "increment": 1
       }
     },
@@ -6304,7 +6304,7 @@
       "payload": {
         "symbol": "teleport",
         "level": 12,
-        "priceRubies": 100000,
+        "priceRubies": 1117,
         "increment": 1
       }
     },

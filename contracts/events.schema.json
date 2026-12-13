@@ -40,6 +40,19 @@
               "nick": {
                 "type": "string"
               },
+              "kingSkin": {
+                "enum": [
+                  "classic",
+                  "red",
+                  "blue"
+                ]
+              },
+              "ownedKingSkins": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
               "publicId": {
                 "type": "string",
                 "pattern": "^[1-9][0-9]{8}$"
@@ -520,6 +533,13 @@
                                     {
                                       "type": "null"
                                     }
+                                  ]
+                                },
+                                "kingSkin": {
+                                  "enum": [
+                                    "classic",
+                                    "red",
+                                    "blue"
                                   ]
                                 },
                                 "symbols": {
@@ -1042,6 +1062,13 @@
                                 {
                                   "type": "null"
                                 }
+                              ]
+                            },
+                            "kingSkin": {
+                              "enum": [
+                                "classic",
+                                "red",
+                                "blue"
                               ]
                             },
                             "symbols": {

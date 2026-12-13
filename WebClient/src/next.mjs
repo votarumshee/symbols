@@ -47,8 +47,8 @@ function showPromo(){
  const d=modal('Промокод','<form id="promo-form"><label for="promo-code">Введи промокод</label><input id="promo-code" maxlength="40" required autocomplete="off"><button class="primary" type="submit">Применить</button></form>');
  d.querySelector('form').onsubmit=e=>{e.preventDefault();act(async()=>{const result=await request('promo',{code:d.querySelector('input').value});d.close();notice=result.promo==='100'?'Получено '+compactMoney(BigInt(result.rubies)*100n)+' рубинов!':'Получено по 25 каждого расходуемого символа!';});};
 }
-function icon(type, dir = 0) {
-  return skinIcon(type, dir, "classic");
+function icon(type, dir = 0, color=profile?.kingSkin??'classic') {
+  const svg=skinIcon(type,dir,'classic');return type==='king'?`<span class="king-color king-color-${['red','blue'].includes(color)?color:'classic'}">${svg}</span>`:svg;
 }
 const details = { arrowx2: "40 урона. Пробивает обычный смайлик, но не круг. До 30 установок за партию. Усилители повышают урон. Отражается от треугольника.", arrow: "20 урона. С усилением — 50. Круг не пробивает даже с усилителями. Пуля летит после ответа соперника.", smile: "Простой защитный блок.", point: "Усиливает символ по выбранному направлению. Сила: 1.", erase: "Убирает свой символ. Ход не тратится. Первый использованный экземпляр не возвращается.", circle: "Сильный блок. Лазер, танк и меч пробивают без усиления. Обычная стрелочка не пробивает.", electricity: "Красный щит X2. Танк, лазер и стрелочка не пробивают. Меч пробивает.", sword: "250 урона. Пробивает до двух кругов. Каждый уничтоженный блок или усилитель отнимает 50 урона. Пробивает обратную связь.", tank: "200 урона. Пробивает круг и усилители. Электричество не пробивает.", laser: "100 урона. Пробивает круг и обратную связь без усилителей. После обратной связи — 50 урона.", feedback: "Отражает стрелочку и стрелочку X2. Меч, танк и лазер пробивают без усилителей.", inspect: "Усилитель силой 3.", powerful: "Усилитель силой 6.", angry: "Даёт два действия подряд.", teleport: "Переносит свой символ в свободную клетку." };
 async function api(route, body = {}) {
@@ -172,8 +172,8 @@ function shop() {
 }
 function upgrades() {
   return `<section class="v2-page">${back()}<h1>Улучшить</h1><div class="wallet">${rubyIcon}<span class="wallet-amount" title="${money(walletTotal(profile))} рубинов">${compactMoney(walletTotal(profile))}</span><small>рубинов</small></div><p>Постоянные улучшения действуют со следующей партии. Король: +10 жизней. Символы: +1 использование за партию.</p><div class="inventory-grid">${["king", ...Object.keys(TYPES)].map((t) => {
-    const u = upgradeInfo(profile, t), available = hasSymbol(profile, t), bulk = maxUpgrade(profile, t);
-    return `<article class="inventory-card upgrade-card"><button class="quiet upgrade-max" data-upgrade-max="${t}" data-level="${u.level}" ${!available || !bulk.count ? "disabled" : ""}>Улучшить на максимум${bulk.count ? " · +" + bulk.count + " · " + money(bulk.cost) + " руб." : ""}</button>${icon(t)}<strong>${symbolName(t)}</strong><span>${t === "king" ? u.value + " жизней" : u.unlimited ? "Без ограничений" : u.value + " использований"}</span><small>Улучшений: ${u.level}</small><button class="primary" data-upgrade="${t}" data-level="${u.level}" ${!available || u.price === null || profile.balanceCents < u.price * 100 ? "disabled" : ""}>${!available ? "Нет символа" : u.unlimited ? "Уже без лимита" : u.price === null ? "Максимум" : "Улучшить · " + u.price + " рубинов"}</button></article>`;
+    const u = upgradeInfo(profile, t), available = hasSymbol(profile, t), bulk = maxUpgrade({...profile,balanceCents:Number.MAX_SAFE_INTEGER}, t);
+    return `<article class="inventory-card upgrade-card"><button class="quiet upgrade-max" data-upgrade-max="${t}" data-level="${u.level}" ${!available || !bulk.count || profile.balanceCents<bulk.cost ? "disabled" : ""}>Максимум${bulk.count ? " · +" + bulk.count + " · " + money(bulk.cost) + " руб." : ""}</button>${icon(t)}${t==='king'?'<button class="choice" data-king-skins>Скины короля</button>':''}<strong>${symbolName(t)}</strong><span>${t === "king" ? u.value + " жизней" : u.unlimited ? "Без ограничений" : u.value + " использований"}</span><small>Улучшений: ${u.level}</small><button class="primary" data-upgrade="${t}" data-level="${u.level}" ${!available || u.price === null || profile.balanceCents < u.price * 100 ? "disabled" : ""}>${!available ? "Нет символа" : u.unlimited ? "Уже без лимита" : u.price === null ? "Максимум" : "Улучшить · " + u.price + " рубинов"}</button></article>`;
   }).join("")}</div></section>`;
 }
 function showFrames() {
@@ -334,6 +334,10 @@ async function showSafety() {
   }catch(e){notice=e.message;render();}
 }
 
+function showKingSkins(){
+ const d=modal('Скины короля',`<p>Красный и синий — по 5 рубинов. Покупка навсегда.</p><div class="king-skin-grid">${['classic','red','blue'].map(color=>`<button class="choice" data-king-color="${color}">${icon('king',0,color)}<strong>${({classic:'Обычный',red:'Красный',blue:'Синий'})[color]}</strong><span>${(profile.kingSkin??'classic')===color?'Выбран':color==='classic'||profile.ownedKingSkins?.includes(color)?'Надеть':'Купить · 5 рубинов'}</span></button>`).join('')}</div>`);
+ d.querySelectorAll('[data-king-color]').forEach(b=>b.onclick=()=>act(async()=>{const color=b.dataset.kingColor,owned=color==='classic'||profile.ownedKingSkins?.includes(color);await request(owned?'skin':'buy-skin',{symbol:'king',skin:color});showKingSkins();}));
+}
 function showAvatars() {
   const options = AVATARS.filter(([id]) => FREE_AVATARS.some(([free])=>free===id) || profile.ownedAvatars?.includes(id));
   const d = modal("Твоя аватарка", `<div class="avatar-picker">${options.map(([id, , name]) => `<button class="avatar-option ${profile.avatar === id ? "chosen" : ""}" data-avatar-id="${id}" aria-label="${name}">${avatar(id)}<span>${name}</span></button>`).join("")}</div>`);
@@ -428,7 +432,7 @@ function boardCells(p, own) {
   const pending = new Set(g.pending.filter((a) => a.player === p).map((a) => a.index));
   return Array.from({ length: g.boards[p].length }, (_, n) => {
     const i = own ? n : (g.rows - 1 - Math.floor(n / g.width)) * g.width + n % g.width, t = g.boards[p][i], dir = own ? t?.dir : (4 - (t?.dir ?? 0) + 8) % 8;
-    return `<button class="cell ${own ? "own" : "enemy"} ${own && i < g.width ? "frontier" : ""} ${i >= (g.rows - 1) * g.width ? "home-row" : ""} ${(i + 1) % g.width === 0 ? "last-column" : ""} ${t?.spent ? "spent" : ""} ${pending.has(i) ? "pending" : ""} ${energy.cells.has(i) ? "boost-path" : ""} ${energy.targets.has(i) ? "boost-target" : ""}" data-side="${p}" data-index="${i}" data-symbol="${t?.type || "empty"}" aria-label="${own ? "Твоя сторона" : "Соперник"}, ряд ${Math.floor(i / g.width) + 1}, клетка ${i % g.width + 1}${t ? ", " + (t.type === "king" ? "Король " + game.players[t.seat].nick : TYPES[t.type].name) : ""}">${energy.cells.has(i) ? lightning(own ? energy.cells.get(i).dir : (4 - energy.cells.get(i).dir + 8) % 8, !!t) : ""}${t ? icon(t.type, dir, game.players[t.seat]?.skins?.[t.type] ?? "classic") : ""}${t?.type === "king" ? `<small class="king-hp">${g.kingHp[t.seat]}</small>` : ""}</button>`;
+    return `<button class="cell ${own ? "own" : "enemy"} ${own && i < g.width ? "frontier" : ""} ${i >= (g.rows - 1) * g.width ? "home-row" : ""} ${(i + 1) % g.width === 0 ? "last-column" : ""} ${t?.spent ? "spent" : ""} ${pending.has(i) ? "pending" : ""} ${energy.cells.has(i) ? "boost-path" : ""} ${energy.targets.has(i) ? "boost-target" : ""}" data-side="${p}" data-index="${i}" data-symbol="${t?.type || "empty"}" aria-label="${own ? "Твоя сторона" : "Соперник"}, ряд ${Math.floor(i / g.width) + 1}, клетка ${i % g.width + 1}${t ? ", " + (t.type === "king" ? "Король " + game.players[t.seat].nick : TYPES[t.type].name) : ""}">${energy.cells.has(i) ? lightning(own ? energy.cells.get(i).dir : (4 - energy.cells.get(i).dir + 8) % 8, !!t) : ""}${t ? icon(t.type, dir, game.players[t.seat]?.kingSkin ?? "classic") : ""}${t?.type === "king" ? `<small class="king-hp">${g.kingHp[t.seat]}</small>` : ""}</button>`;
   }).join("");
 }
 function teamHeader(team) {
@@ -581,6 +585,7 @@ function render() {
   app.querySelector("[data-room]")?.addEventListener("click", showRoom);
 
   app.querySelector("[data-accounts]")?.addEventListener("click", showAccounts);
+  app.querySelectorAll('[data-king-skins]').forEach(b=>b.onclick=showKingSkins);
   app.querySelectorAll("[data-upgrade-max]").forEach((b) => b.onclick = () => act(async () => {
     await request("upgrade", { symbol: b.dataset.upgradeMax, level: Number(b.dataset.level), max: true });
     notice = "Куплены все доступные по балансу улучшения.";
