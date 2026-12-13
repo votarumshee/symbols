@@ -35,7 +35,7 @@ test('K05 functional API v3 matrix',{skip:!databaseUrl,timeout:120000},async t=>
     const a=await user('Mode '+mode,{tutorialDone:mode!=='play'}),users=[a];await cmd(a,'start',{mode,small});let s=await snap(a);
     assert.deepEqual(s.match.size,small?[10,14]:[28,20]);assert.equal(s.match.mode,mode);
     if(mode==='play'){assert.equal(s.match.status,'waiting');await step(pool,Date.now()+11000);s=await snap(a);assert.equal(s.match.tutorial,true);assert.equal(s.match.advice.move.type,'king');assert.ok(s.match.advice.text.length>5);}
-    if(['duel','room','team'].includes(mode)){
+    if(['duel','room','team','trial'].includes(mode)){
      for(let i=1;i<(mode==='team'?4:2);i++){const u=await user('Partner '+i);users.push(u);await cmd(u,'start',{mode,small,...(mode==='room'?{code:s.match.code}:{})});}
      s=await setup(users);assert.equal(s.match.status,'play');assert.equal(s.match.players.length,users.length);assert.ok(s.match.players.every(p=>!p.bot));
      const before=await snap(users[1]);const result=await act(a,{type:'smile',index:2});const other=await snap(users[1]);assert.equal(other.match.board.boards[0][2].type,'smile');
@@ -68,7 +68,7 @@ test('K05 functional API v3 matrix',{skip:!databaseUrl,timeout:120000},async t=>
    const v=await one(pool,'SELECT data FROM vaults WHERE profile_id=$1',[a.id]);v.data.xp=levelThreshold(10);await pool.query('UPDATE vaults SET data=$2 WHERE profile_id=$1',[a.id,v.data]);await cmd(a,'nickname',{nick:'Level reward'});s=await snap(a);assert.equal(s.profile.level.level,10);assert.equal(s.profile.levelRewards.filter(r=>r.level===10).length,1);const cases=Object.values(s.profile.cases).reduce((a,b)=>a+b,0);await cmd(a,'nickname',{nick:'Level reward two'});assert.equal(Object.values((await snap(a)).profile.cases).reduce((a,b)=>a+b,0),cases);
   });
   await t.test('trial result advances rank progress; local result has no economic reward',async()=>{
-   const a=await user('Trial');await cmd(a,'start',{mode:'trial',small:true});await act(a,{type:'king',index:65});await step(pool,Date.now()+1000);let s=await snap(a),row=await one(pool,'SELECT data FROM arenas WHERE id=$1',[s.match.id]);
+   const a=await user('Trial');await cmd(a,'start',{mode:'trial',small:true});await step(pool,Date.now()+10001);await act(a,{type:'king',index:65});await step(pool,Date.now()+20000);let s=await snap(a),row=await one(pool,'SELECT data FROM arenas WHERE id=$1',[s.match.id]);
    const g=row.data.g;g.playerStocks[1]={...Object.fromEntries(Object.keys(TYPES).map(k=>[k,0])),smile:100};const oldKing=g.boards[1].findIndex(p=>p?.type==='king');g.boards[1][oldKing]=null;g.boards[1][56]={type:'king',seat:1,dir:0};g.boards[0][14]={type:'tank',dir:0,seat:0};g.pending=[{player:0,index:14,actor:0}];row.data.actor=1;g.current=1;row.data.turnAt=Date.now()-500;row.data.started=Date.now()-1000;await pool.query('UPDATE arenas SET data=$2,due_at=now() WHERE id=$1',[s.match.id,row.data]);await step(pool,Date.now()+1000);s=await snap(a);assert.equal(s.match.status,'done');assert.equal(s.match.result.won,true);assert.equal(s.profile.rankProgress,20);assert.equal(s.profile.trialRun.length,1);
    const l=await local(),before=await snap(l);await leave(l);const after=await snap(l);assert.equal(after.profile.xp,before.profile.xp);assert.equal(after.profile.balanceCents,before.profile.balanceCents);assert.equal(after.profile.history[0].xp,0);
   });

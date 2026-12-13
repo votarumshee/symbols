@@ -827,6 +827,12 @@
                                       }
                                     ]
                                   },
+                                  "symbols": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
                                   "skins": {
                                     "type": "object",
                                     "additionalProperties": {
@@ -3711,6 +3717,12 @@
                                   }
                                 ]
                               },
+                              "symbols": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
                               "skins": {
                                 "type": "object",
                                 "additionalProperties": {
@@ -5088,6 +5100,12 @@
                                                     }
                                                   ]
                                                 },
+                                                "symbols": {
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string"
+                                                  }
+                                                },
                                                 "skins": {
                                                   "type": "object",
                                                   "additionalProperties": {
@@ -5603,6 +5621,12 @@
                                                   "type": "null"
                                                 }
                                               ]
+                                            },
+                                            "symbols": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "string"
+                                              }
                                             },
                                             "skins": {
                                               "type": "object",
@@ -15412,6 +15436,12 @@
                     }
                   ]
                 },
+                "symbols": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
                 "skins": {
                   "type": "object",
                   "additionalProperties": {
@@ -16253,6 +16283,12 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "symbols": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         },
                         "skins": {
                           "type": "object",
@@ -17124,6 +17160,12 @@
                                     }
                                   ]
                                 },
+                                "symbols": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
                                 "skins": {
                                   "type": "object",
                                   "additionalProperties": {
@@ -17639,6 +17681,12 @@
                                   "type": "null"
                                 }
                               ]
+                            },
+                            "symbols": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "skins": {
                               "type": "object",
@@ -18526,6 +18574,12 @@
                                           }
                                         ]
                                       },
+                                      "symbols": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      },
                                       "skins": {
                                         "type": "object",
                                         "additionalProperties": {
@@ -19041,6 +19095,12 @@
                                         "type": "null"
                                       }
                                     ]
+                                  },
+                                  "symbols": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
                                   },
                                   "skins": {
                                     "type": "object",

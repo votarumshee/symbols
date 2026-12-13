@@ -522,6 +522,12 @@
                                     }
                                   ]
                                 },
+                                "symbols": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
                                 "skins": {
                                   "type": "object",
                                   "additionalProperties": {
@@ -1037,6 +1043,12 @@
                                   "type": "null"
                                 }
                               ]
+                            },
+                            "symbols": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "skins": {
                               "type": "object",
