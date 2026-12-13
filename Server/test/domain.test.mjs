@@ -13,11 +13,11 @@ test('catalog count, Cyrillic, references and probability totals',()=>{
  for(const r of catalog.relations){assert.ok(keys.has(r.category+':'+r.key));assert.ok(keys.has(r.targetCategory+':'+r.targetKey));}
  assert.equal(current.TYPES.inspect.name,'Осмотр');for(const c of records('case')){assert.equal(c.payload.drops.reduce((n,d)=>n+d[1],0),10000);assert.equal(drawCase(c.payload,0),c.payload.drops[0][0]);assert.equal(drawCase(c.payload,.99999999),c.payload.drops.at(-1)[0]);}
 });
-test('differential original engine: both sizes, controlled randomness and 200 bot moves',()=>{
+test('historical shared rules: both sizes, 200 bot moves excluding revised sword defenses',()=>{
  const realRandom=Math.random;let state=1;const random=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296;};
  try{for(const size of [[10,14],[28,20]]){const a=original.createGame(...size),b=current.createGame(...size);Math.random=()=>.4;
   for(let i=0;i<2;i++){const move={type:'king',index:(a.rows-1)*a.width+i};assert.deepEqual(current.action(b,move),original.action(a,move));}
-  for(let i=0;i<200&&a.winner===null;i++){state=i+1;Math.random=random;const move=original.botAction(a,2);Math.random=()=>.4;assert.deepEqual(current.action(b,move),original.action(a,move));assert.deepEqual(b,a);}
+  for(let i=0;i<200&&a.winner===null;i++){state=i+1;Math.random=random;let move=original.botAction(a,2);if(move.type==='sword')move={...move,type:'smile'};Math.random=()=>.4;assert.deepEqual(current.action(b,move),original.action(a,move));assert.deepEqual(b,a);}
  }}finally{Math.random=realRandom;}
 });
 test('team kings, public view and trial strict time',()=>{
