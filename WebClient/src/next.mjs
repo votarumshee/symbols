@@ -1,3 +1,4 @@
+const playerReactions=new Map();
 import {roundRewards,rubyIcon} from './round-rewards.mjs';
 import {communityUI,REACTIONS} from './community-ui.mjs';
 import {showEmail} from './email-ui.mjs';
@@ -431,7 +432,7 @@ function boardCells(p, own) {
   }).join("");
 }
 function teamHeader(team) {
-  return `<div class="team-header">${game.players.map((p, i) => i % 2 !== team ? "" : `<div class="team-person ${game.actor === i ? "active-person" : ""} ${game.g.kingHp[i] === 0 ? "eliminated" : ""}">${framedAvatar(p.avatar, p.frame, p.level ?? 1)}<div class="team-person-info"><span>${p.bot?"Бот":p.id===session.id?esc(p.nick):`<button class="quiet opponent-name" data-player-public="${esc(p.publicId??'')}">${esc(p.nick)}</button>`}</span><strong>${game.g.kingHp[i]} HP</strong><small>Уровень ${p.level ?? 1} · ${esc(p.rank?.name??"Без звания")}</small><button class="quiet player-symbols" data-player-loadout="${i}">Символы</button></div></div>`).join("")}</div>`;
+  return `<div class="team-header">${game.players.map((p, i) => i % 2 !== team ? "" : `<div data-match-player="${esc(p.id)}" class="team-person ${game.actor === i ? "active-person" : ""} ${game.g.kingHp[i] === 0 ? "eliminated" : ""}">${framedAvatar(p.avatar, p.frame, p.level ?? 1)}${playerReactions.get(p.id)?.expires>Date.now()?`<span class="reaction-over-avatar" role="status">${REACTIONS[playerReactions.get(p.id).emoji]??""}</span>`:""}<div class="team-person-info"><span>${p.bot?"Бот":p.id===session.id?esc(p.nick):`<button class="quiet opponent-name" data-player-public="${esc(p.publicId??'')}">${esc(p.nick)}</button>`}</span><strong>${game.g.kingHp[i]} HP</strong><small>Уровень ${p.level ?? 1} · ${esc(p.rank?.name??"Без звания")}</small><button class="quiet player-symbols" data-player-loadout="${i}">Символы</button></div></div>`).join("")}</div>`;
 }
 function play() {
   if (!game) return '<section class="v2-page">' + back() + "<p>Партия завершена.</p></section>";
@@ -569,7 +570,7 @@ function render() {
   app.querySelector('#refresh-ranking')?.addEventListener('click',()=>act(()=>loadRanking()));
   app.querySelectorAll('[data-player-public]').forEach(b=>b.onclick=()=>b.dataset.playerPublic&&community.player(b.dataset.playerPublic));
   app.querySelector('#send-reaction')?.addEventListener('click',()=>{
-   const d=modal('Отправить смайлик',`<div class="reaction-picker">${Object.entries(REACTIONS).map(([id,e])=>`<button class="choice" data-reaction="${id}" aria-label="${({cry:'Плачет',laugh:'Смеётся',angry:'Злость',happy:'Радость'})[id]}">${e}</button>`).join('')}</div>`);
+   const d=modal('Отправить смайлик',`<div class="reaction-picker">${Object.entries(REACTIONS).map(([id,e])=>`<button class="choice" data-reaction="${id}" aria-label="${({cry:'Плачет',laugh:'Смеётся',angry:'Злость',happy:'Радость',clown:'Клоун'})[id]}">${e}</button>`).join('')}</div>`);
    d.querySelectorAll('[data-reaction]').forEach(b=>b.onclick=()=>act(async()=>{await request('react',{matchId:game.id,emoji:b.dataset.reaction});d.close();}));
   });
   app.querySelectorAll("[data-avatar]").forEach((b) => b.onclick = showAvatars);
@@ -855,9 +856,9 @@ const client = new Client({ transport, storage: clientStorage, flush: flushStora
     }
   }
 } });
-const community=communityUI({client,command:request,modal,onInvite:async()=>{await request('profile');page='game';render();}});
+const community=communityUI({client,command:request,modal,onReaction:r=>{if(game?.id!==r.matchId)return;playerReactions.set(r.sender,{emoji:r.emoji,expires:Date.now()+4000});if(!busy&&page==='game')render();setTimeout(()=>{if(!busy&&page==='game')render();},4100);},onInvite:async()=>{await request('profile');page='game';render();}});
 const friendsButton=document.createElement('button');friendsButton.id='friends-launcher';friendsButton.className='choice';friendsButton.textContent='Друзья';friendsButton.hidden=true;friendsButton.onclick=()=>community.open();document.body.append(friendsButton);
-setInterval(()=>{friendsButton.hidden=!profile;if(!profile)community.close();else community.tick(game);},4000);
+setInterval(()=>{friendsButton.hidden=!profile;if(!profile)community.close();else{community.tick(game);const n=community.incomingCount();friendsButton.textContent='Друзья'+(n?' ('+n+')':'');friendsButton.classList.toggle('has-requests',n>0);}},4000);
 client.contentVersion = __CONTENT_VERSION__;
 lifecycle((active) => client.setActive(active), () => {
   const d = document.querySelector("#next-dialog");

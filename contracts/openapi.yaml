@@ -2607,7 +2607,8 @@
                               "cry",
                               "laugh",
                               "angry",
-                              "happy"
+                              "happy",
+                              "clown"
                             ]
                           },
                           "created": {
@@ -8097,7 +8098,8 @@
                       "cry",
                       "laugh",
                       "angry",
-                      "happy"
+                      "happy",
+                      "clown"
                     ]
                   }
                 },

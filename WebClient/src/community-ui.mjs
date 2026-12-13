@@ -1,7 +1,7 @@
-export const REACTIONS={cry:'😢',laugh:'😂',angry:'😠',happy:'😊'};
+export const REACTIONS={cry:'😢',laugh:'😂',angry:'😠',happy:'😊',clown:'🤡'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-export function communityUI({client,command,modal,onInvite}){
+export function communityUI({client,command,modal,onInvite,onReaction=()=>{}}){
  let panel=null,data=null,tab='friends',peer=null,chat=[],before=null,polling=false,error='',draft='',query='',lastReaction='0',reactionMatch=null;
  const get=async path=>{const c=client.context(),r=await client.request(path,undefined,undefined,undefined,c);client.assertCurrent(c);return r;};
  let work=Promise.resolve();
@@ -13,19 +13,19 @@ export function communityUI({client,command,modal,onInvite}){
   panel.setAttribute('aria-busy',String(polling));
   const active=panel.contains(document.activeElement)?document.activeElement?.id:null;
   const scroll=panel.querySelector('.friend-chat')?.scrollTop;
-  panel.innerHTML=`<header><strong>${peer?'Чат: '+esc(peer.nick):'Твои друзья'}</strong><button class="quiet" id="friends-close" aria-label="Закрыть друзей">✕</button></header>
-   ${error?`<p role="alert">${esc(error)}</p>`:''}
-   ${peer?`<button class="quiet" id="friends-back">← Друзья</button><button class="choice" id="invite-friend">Пригласить в лобби</button><button class="quiet" id="remove-friend">Удалить из друзей</button>
+  const incoming=(data?.incoming??[]).map(p=>`<article><strong>${esc(p.nick)}</strong> · ${esc(p.publicId)}<button class="choice" data-friend-accept="${esc(p.id)}">Принять</button><button class="quiet" data-friend-decline="${esc(p.id)}">Отклонить</button></article>`).join('')||'<p>Заявок пока нет.</p>';
+  const outgoing=(data?.outgoing??[]).map(p=>`<article>${esc(p.nick)} · ${esc(p.publicId)}<button class="quiet" data-friend-cancel="${esc(p.id)}">Отменить заявку</button></article>`).join('')||'<p>Ты ещё не отправлял заявки.</p>';
+  panel.innerHTML=`<header><strong>Друзья</strong><button class="quiet" id="friends-close" aria-label="Закрыть друзей">✕</button></header>${error?`<p role="alert">${esc(error)}</p>`:''}${peer?`
+   <h3 class="friend-chat-title">${esc(peer.nick)}</h3><div class="friend-actions"><button class="quiet" id="friends-back">← Друзья</button><button class="choice" id="invite-friend">Пригласить в лобби</button><button class="quiet" id="remove-friend">Удалить</button></div>
    <div class="friend-chat" tabindex="0" aria-label="Переписка">${before?'<button class="quiet" id="older-messages">Ранние сообщения</button>':''}${chat.map(m=>`<p class="${m.sender===client.session?.id?'message-own':''}"><strong>${m.sender===client.session?.id?'Ты':esc(peer.nick)}</strong><span>${esc(m.body)}</span><time>${esc(new Date(m.created).toLocaleString('ru-RU'))}</time></p>`).join('')||'<p>Напиши первое сообщение.</p>'}</div>
-   <form id="friend-message-form"><label for="friend-message">Сообщение</label><textarea id="friend-message" maxlength="1000" required>${esc(draft)}</textarea><button class="primary">Отправить</button></form>`:
-   `<nav><button class="choice" data-friends-tab="friends">Друзья</button><button class="choice" data-friends-tab="requests">Заявки (${(data?.incoming.length??0)+(data?.outgoing.length??0)})</button><button class="quiet" id="friends-refresh">Обновить</button></nav>
-   <form id="friend-search"><label for="friend-id">Найти по ID</label><input id="friend-id" inputmode="numeric" pattern="[1-9][0-9]{8}" maxlength="9" required value="${esc(query)}" placeholder="9 цифр"><button class="primary">Найти игрока</button></form>
-   <div class="friends-list">${(data?.invites??[]).map(i=>`<article><p>${esc(i.nick)} приглашает в лобби</p><button class="choice" data-invite-accept="${esc(i.id)}">Принять</button><button class="quiet" data-invite-decline="${esc(i.id)}">Отклонить</button></article>`).join('')}
-   ${tab==='friends'?(data?.friends??[]).map(entry).join('')||'<p>Пока нет друзей. Отправь заявку по ID.</p>':`<h3>Входящие</h3>${(data?.incoming??[]).map(p=>`<article><strong>${esc(p.nick)}</strong> · ${esc(p.publicId)}<button class="choice" data-friend-accept="${esc(p.id)}">Принять</button><button class="quiet" data-friend-decline="${esc(p.id)}">Отклонить</button></article>`).join('')||'<p>Заявок пока нет.</p>'}<h3>Отправленные</h3>${(data?.outgoing??[]).map(p=>`<article>${esc(p.nick)} · ${esc(p.publicId)}<button class="quiet" data-friend-cancel="${esc(p.id)}">Отменить заявку</button></article>`).join('')||'<p>Ты ещё не отправлял заявки.</p>'}`}</div>`}`;
+   <form id="friend-message-form"><label for="friend-message">Сообщение</label><textarea id="friend-message" maxlength="1000" required>${esc(draft)}</textarea><button class="primary">Отправить</button></form>`:`
+   <form id="friend-search"><label for="friend-id">Найти по ID</label><input id="friend-id" inputmode="numeric" pattern="[1-9][0-9]{8}" maxlength="9" required value="${esc(query)}" placeholder="9 цифр"><button class="primary">Найти</button></form><button class="quiet" id="friends-refresh">Обновить</button>
+   <div class="friends-list">${(data?.invites??[]).map(i=>`<article><p>${esc(i.nick)} приглашает в лобби</p><button class="choice" data-invite-accept="${esc(i.id)}">Принять</button><button class="quiet" data-invite-decline="${esc(i.id)}">Отклонить</button></article>`).join('')}${tab==='friends'?(data?.friends??[]).map(entry).join('')||'<p>Пока нет друзей. Отправь заявку по ID.</p>':tab==='requests'?incoming:outgoing}</div>`}
+   <nav class="friends-tabs"><button class="choice" data-friends-tab="friends">Друзья</button><button class="choice" data-friends-tab="outgoing">Мои заявки</button><button class="choice" data-friends-tab="requests">Входящие <span class="request-badge">${data?.incoming.length??0}</span></button></nav>`;
   panel.querySelector('#friends-close').onclick=close;
   panel.querySelector('#friend-id')?.addEventListener('input',e=>query=e.target.value);
   panel.querySelector('#friend-message')?.addEventListener('input',e=>draft=e.target.value);
-  panel.querySelectorAll('[data-friends-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.friendsTab;draw();});
+  panel.querySelectorAll('[data-friends-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.friendsTab;peer=null;chat=[];before=null;draw();});
   panel.querySelector('#friends-refresh')?.addEventListener('click',run(refresh));
   panel.querySelector('#friend-search')?.addEventListener('submit',e=>{e.preventDefault();run(async()=>{const r=await get('players/'+encodeURIComponent(query));await showPlayer(r.player);})()});
   panel.querySelectorAll('[data-chat]').forEach(b=>b.onclick=run(async()=>{peer=data.friends.find(p=>p.id===b.dataset.chat);draft='';await loadChat();}));
@@ -46,7 +46,7 @@ export function communityUI({client,command,modal,onInvite}){
  function close(){panel?.remove();panel=null;peer=null;draft='';}
  async function showPlayer(p){
   const d=modal(esc(p.nick),`<p>ID ${esc(p.publicId)}</p><p>${esc(p.rank?.name??'Без звания')} · ${esc(p.xp??0)} опыта</p><button class="choice" id="request-friend">Добавить в друзья</button><button class="quiet" id="report-peer">Пожаловаться</button><p id="player-status" role="status"></p>`);
-  d.querySelector('#request-friend').onclick=async()=>{try{await command('friend-request',{publicId:p.publicId});d.querySelector('#player-status').textContent='Заявка отправлена';if(panel){await refresh();draw();}}catch(e){d.querySelector('#player-status').textContent=e.message;}};
+  d.querySelector('#request-friend').onclick=async()=>{try{await command('friend-request',{publicId:p.publicId});d.querySelector('#player-status').textContent='Заявка отправлена';await refresh();if(panel)draw();}catch(e){d.querySelector('#player-status').textContent=e.message;}};
   d.querySelector('#report-peer').onclick=()=>{
    const f=modal('Пожаловаться',`<form id="peer-report"><label for="peer-report-text">Что произошло?</label><textarea id="peer-report-text" minlength="3" maxlength="500" required></textarea><button class="primary">Отправить жалобу</button><p role="status"></p></form>`);
    f.querySelector('form').onsubmit=async e=>{e.preventDefault();try{await command('report',{target:p.id,reason:f.querySelector('textarea').value});f.querySelector('[role=status]').textContent='Жалоба отправлена';}catch(err){f.querySelector('[role=status]').textContent=err.message;}};
@@ -54,6 +54,7 @@ export function communityUI({client,command,modal,onInvite}){
  }
  return {
   close,
+  incomingCount:()=>data?.incoming.length??0,
   async open(){if(!panel){panel=document.createElement('aside');panel.id='community-panel';panel.setAttribute('aria-label','Друзья и заявки');document.body.append(panel);}await run(refresh)();},
   async player(publicId){try{await showPlayer((await get('players/'+encodeURIComponent(publicId))).player);}catch(e){modal('Игрок',`<p>${esc(e.message)}</p>`);}},
   async tick(game){
@@ -61,13 +62,13 @@ export function communityUI({client,command,modal,onInvite}){
    const context=client.context();return serial(async()=>{polling=true;
    try{
     client.assertCurrent(context);
-    if(panel){await refresh();draw();}
+    await refresh();if(panel)draw();
     if(game&&['setup','play'].includes(game.status)&&game.mode!=='local'){
      if(reactionMatch!==game.id){lastReaction='0';reactionMatch=game.id;}
      const r=await get('reactions?matchId='+encodeURIComponent(game.id));
      for(const reaction of r.reactions){if(BigInt(reaction.id)>BigInt(lastReaction)){
       lastReaction=reaction.id;
-      if(reaction.sender!==client.session.id){const el=document.createElement('div');el.className='reaction-toast';el.setAttribute('role','status');el.textContent=reaction.nick+' отправляет тебе '+(REACTIONS[reaction.emoji]??'');document.body.append(el);setTimeout(()=>el.remove(),4000);}
+      if(reaction.sender!==client.session.id)onReaction({...reaction,matchId:game.id});
      }}
     }
    }catch(e){if(panel){error=e.message;draw();}}finally{polling=false;panel?.setAttribute('aria-busy','false');}
