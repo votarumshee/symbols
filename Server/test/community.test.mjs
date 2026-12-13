@@ -41,6 +41,16 @@ test('community and email persist across sessions with authorization and replay 
    assert.equal((await snapshot(pool,a.id)).profile.balanceCents,balance);
    for(const avatar of ['unknown','thunderlion','firec'])await assert.rejects(run(a,'avatar',{avatar}));
   });
+  await t.test('wheel free race and replay credit exactly once',async()=>{
+   await pool.query("UPDATE vaults SET data=jsonb_set(data,'{balanceCents}','10000'),balance_cents=10000 WHERE profile_id=$1",[a.id]);
+   const before=BigInt((await snapshot(pool,a.id)).profile.balanceCents),key=randomUUID();
+   const attempts=await Promise.allSettled([run(a,'wheel',{free:true},key),run(a,'wheel',{free:true},key),run(a,'wheel',{free:true})]);
+   const success=attempts.filter(r=>r.status==='fulfilled');assert(success.length>=1);
+   const rows=await pool.query("SELECT result FROM commands WHERE owner=$1 AND kind='wheel'",[a.id]);assert.equal(rows.rowCount,1);
+   const prize=rows.rows[0].result.prize;assert.equal(BigInt((await snapshot(pool,a.id)).profile.balanceCents),before+BigInt(prize*100));
+   const replay=await run(a,'wheel',{free:true},rows.rows[0].result.commandId);assert.equal(replay.prize,prize);
+   const paid=await run(a,'wheel',{free:false});assert.equal(BigInt((await snapshot(pool,a.id)).profile.balanceCents),before+BigInt(prize*100)-2500n+BigInt(paid.prize*100));
+  });
   await t.test('request direction, acceptance, cancellation and friendships survive restart',async()=>{
    const key=randomUUID(),r=await run(a,'friend-request',{publicId:await pub(b)},key);assert.deepEqual(await run(a,'friend-request',{publicId:await pub(b)},key),r);
    assert.equal((await communityView(pool,b.id)).incoming.length,1);assert.equal((await communityView(pool,a.id)).outgoing.length,1);

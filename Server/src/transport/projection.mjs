@@ -1,9 +1,10 @@
+import {dailyView} from '../domain/daily.mjs';
 import {tutorialAdvice} from '../domain/tutorial.mjs';
 import {BASE} from '../domain/economy.mjs';
 import {levelInfo} from '../domain/progression.mjs';
 // Explicit allowlists: new internal fields never become public by accident.
 const pick=(o,keys)=>Object.fromEntries(keys.filter(k=>o?.[k]!==undefined).map(k=>[k,structuredClone(o[k])]));
-export function profileView(d){const v=pick(d,['nick','email','tutorialDone','balanceCents','rubyReserveCents','inventory','xp','rank','rankProgress','trialRun','history','quests','game','ownedSkins','skins','avatar','ownedAvatars','upgrades','frame','cases','lastCaseDrop','levelRewards']);v.skins={};v.ownedSkins={};v.balanceCents=String(d.balanceCents);v.level=levelInfo(d.xp);return v;}
+export function profileView(d){const v=pick(d,['nick','email','tutorialDone','balanceCents','rubyReserveCents','inventory','xp','rank','rankProgress','trialRun','history','quests','game','ownedSkins','skins','avatar','ownedAvatars','upgrades','frame','cases','lastCaseDrop','levelRewards']);v.daily=dailyView(d);v.wheel=d.wheel??null;v.skins={};v.ownedSkins={};v.balanceCents=String(d.balanceCents);v.level=levelInfo(d.xp);return v;}
 export function matchView(s,user,revision){
  if(!s)return null;
  const seats=s.players.flatMap((p,i)=>p.id===user&&!p.bot?[i]:[]);

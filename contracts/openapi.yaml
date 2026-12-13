@@ -358,6 +358,76 @@
                           "type": "string",
                           "format": "email"
                         },
+                        "daily": {
+                          "type": "object",
+                          "properties": {
+                            "day": {
+                              "type": "string"
+                            },
+                            "freeSpin": {
+                              "type": "boolean"
+                            },
+                            "wheelPrizes": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer"
+                              }
+                            },
+                            "tasks": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "goal": {
+                                    "type": "integer"
+                                  },
+                                  "rubies": {
+                                    "type": "integer"
+                                  },
+                                  "progress": {
+                                    "type": "integer"
+                                  },
+                                  "paid": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [],
+                          "additionalProperties": false
+                        },
+                        "wheel": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "freeDay": {
+                                  "type": "string"
+                                },
+                                "lastPrize": {
+                                  "type": "integer"
+                                },
+                                "lastAt": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "tutorialDone": {
                           "type": "boolean"
                         },
@@ -951,6 +1021,9 @@
                                     },
                                     "bucks": {
                                       "type": "number"
+                                    },
+                                    "dailyRubies": {
+                                      "type": "integer"
                                     }
                                   },
                                   "required": [],
@@ -1237,6 +1310,76 @@
                         "email": {
                           "type": "string",
                           "format": "email"
+                        },
+                        "daily": {
+                          "type": "object",
+                          "properties": {
+                            "day": {
+                              "type": "string"
+                            },
+                            "freeSpin": {
+                              "type": "boolean"
+                            },
+                            "wheelPrizes": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer"
+                              }
+                            },
+                            "tasks": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "goal": {
+                                    "type": "integer"
+                                  },
+                                  "rubies": {
+                                    "type": "integer"
+                                  },
+                                  "progress": {
+                                    "type": "integer"
+                                  },
+                                  "paid": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [],
+                          "additionalProperties": false
+                        },
+                        "wheel": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "freeDay": {
+                                  "type": "string"
+                                },
+                                "lastPrize": {
+                                  "type": "integer"
+                                },
+                                "lastAt": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "tutorialDone": {
                           "type": "boolean"
@@ -3762,6 +3905,9 @@
                                 },
                                 "bucks": {
                                   "type": "number"
+                                },
+                                "dailyRubies": {
+                                  "type": "integer"
                                 }
                               },
                               "required": [],
@@ -4468,6 +4614,76 @@
                                 "type": "string",
                                 "format": "email"
                               },
+                              "daily": {
+                                "type": "object",
+                                "properties": {
+                                  "day": {
+                                    "type": "string"
+                                  },
+                                  "freeSpin": {
+                                    "type": "boolean"
+                                  },
+                                  "wheelPrizes": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "tasks": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string"
+                                        },
+                                        "title": {
+                                          "type": "string"
+                                        },
+                                        "goal": {
+                                          "type": "integer"
+                                        },
+                                        "rubies": {
+                                          "type": "integer"
+                                        },
+                                        "progress": {
+                                          "type": "integer"
+                                        },
+                                        "paid": {
+                                          "type": "boolean"
+                                        }
+                                      },
+                                      "required": [],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [],
+                                "additionalProperties": false
+                              },
+                              "wheel": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "freeDay": {
+                                        "type": "string"
+                                      },
+                                      "lastPrize": {
+                                        "type": "integer"
+                                      },
+                                      "lastAt": {
+                                        "type": "integer"
+                                      }
+                                    },
+                                    "required": [],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "tutorialDone": {
                                 "type": "boolean"
                               },
@@ -5066,6 +5282,9 @@
                                                   },
                                                   "bucks": {
                                                     "type": "number"
+                                                  },
+                                                  "dailyRubies": {
+                                                    "type": "integer"
                                                   }
                                                 },
                                                 "required": [],
@@ -5593,6 +5812,9 @@
                                               },
                                               "bucks": {
                                                 "type": "number"
+                                              },
+                                              "dailyRubies": {
+                                                "type": "integer"
                                               }
                                             },
                                             "required": [],
@@ -5987,6 +6209,263 @@
         }
       }
     },
+    "/api/v3/commands/wheel": {
+      "post": {
+        "operationId": "command_wheel",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Atomic command. See compatibility.md for retry semantics; profile and game updates arrive through events.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{8,80}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "free": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "free"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "commandId": {
+                      "type": "string"
+                    },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
+                    "matchId": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "listingId": {
+                      "type": "string"
+                    },
+                    "listingIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "drop": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "code": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "regenerate": {
+                      "type": "boolean"
+                    },
+                    "loggedOut": {
+                      "type": "boolean"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "reportId": {
+                      "type": "string"
+                    },
+                    "blocked": {
+                      "type": "boolean"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "reactionId": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    },
+                    "inviteId": {
+                      "type": "string"
+                    },
+                    "wishId": {
+                      "type": "string"
+                    },
+                    "liked": {
+                      "type": "boolean"
+                    },
+                    "promo": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    },
+                    "rubies": {
+                      "type": "string",
+                      "pattern": "^[0-9]{1,80}$",
+                      "description": "Exact whole rubies granted by a promo; may exceed the legacy wallet range."
+                    },
+                    "symbol": {
+                      "type": "string"
+                    },
+                    "creditedCents": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$",
+                      "description": "Unsigned decimal integer. Cursor/revision: signed PostgreSQL BIGINT range; money <= 9007199254740991 cents."
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency conflict or SNAPSHOT_REQUIRED",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds before retry"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v3/commands/friend-request": {
       "post": {
         "operationId": "command_friend_request",
@@ -6037,6 +6516,12 @@
                   "properties": {
                     "commandId": {
                       "type": "string"
+                    },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
                     },
                     "matchId": {
                       "type": "string"
@@ -6295,6 +6780,12 @@
                     "commandId": {
                       "type": "string"
                     },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
                     "matchId": {
                       "type": "string"
                     },
@@ -6547,6 +7038,12 @@
                   "properties": {
                     "commandId": {
                       "type": "string"
+                    },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
                     },
                     "matchId": {
                       "type": "string"
@@ -6807,6 +7304,12 @@
                     "commandId": {
                       "type": "string"
                     },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
                     "matchId": {
                       "type": "string"
                     },
@@ -7062,6 +7565,12 @@
                   "properties": {
                     "commandId": {
                       "type": "string"
+                    },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
                     },
                     "matchId": {
                       "type": "string"
@@ -7319,6 +7828,12 @@
                   "properties": {
                     "commandId": {
                       "type": "string"
+                    },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
                     },
                     "matchId": {
                       "type": "string"
@@ -7582,6 +8097,12 @@
                     "commandId": {
                       "type": "string"
                     },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
                     "matchId": {
                       "type": "string"
                     },
@@ -7834,6 +8355,12 @@
                   "properties": {
                     "commandId": {
                       "type": "string"
+                    },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
                     },
                     "matchId": {
                       "type": "string"
@@ -8093,6 +8620,12 @@
                     "commandId": {
                       "type": "string"
                     },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
                     "matchId": {
                       "type": "string"
                     },
@@ -8345,6 +8878,12 @@
                   "properties": {
                     "commandId": {
                       "type": "string"
+                    },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
                     },
                     "matchId": {
                       "type": "string"
@@ -8602,6 +9141,12 @@
                   "properties": {
                     "commandId": {
                       "type": "string"
+                    },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
                     },
                     "matchId": {
                       "type": "string"
@@ -8865,6 +9410,12 @@
                   "properties": {
                     "commandId": {
                       "type": "string"
+                    },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
                     },
                     "matchId": {
                       "type": "string"
@@ -9181,6 +9732,12 @@
                     "commandId": {
                       "type": "string"
                     },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
                     "matchId": {
                       "type": "string"
                     },
@@ -9438,6 +9995,12 @@
                   "properties": {
                     "commandId": {
                       "type": "string"
+                    },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
                     },
                     "matchId": {
                       "type": "string"
@@ -9707,6 +10270,12 @@
                     "commandId": {
                       "type": "string"
                     },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
                     "matchId": {
                       "type": "string"
                     },
@@ -9960,6 +10529,12 @@
                     "commandId": {
                       "type": "string"
                     },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
                     "matchId": {
                       "type": "string"
                     },
@@ -10212,6 +10787,12 @@
                   "properties": {
                     "commandId": {
                       "type": "string"
+                    },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
                     },
                     "matchId": {
                       "type": "string"
@@ -10475,6 +11056,12 @@
                     "commandId": {
                       "type": "string"
                     },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
                     "matchId": {
                       "type": "string"
                     },
@@ -10735,6 +11322,12 @@
                     "commandId": {
                       "type": "string"
                     },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
                     "matchId": {
                       "type": "string"
                     },
@@ -10987,6 +11580,12 @@
                   "properties": {
                     "commandId": {
                       "type": "string"
+                    },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
                     },
                     "matchId": {
                       "type": "string"
@@ -11241,6 +11840,12 @@
                     "commandId": {
                       "type": "string"
                     },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
                     "matchId": {
                       "type": "string"
                     },
@@ -11493,6 +12098,12 @@
                   "properties": {
                     "commandId": {
                       "type": "string"
+                    },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
                     },
                     "matchId": {
                       "type": "string"
@@ -11753,6 +12364,12 @@
                     "commandId": {
                       "type": "string"
                     },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
                     "matchId": {
                       "type": "string"
                     },
@@ -12012,6 +12629,12 @@
                     "commandId": {
                       "type": "string"
                     },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
                     "matchId": {
                       "type": "string"
                     },
@@ -12264,6 +12887,12 @@
                   "properties": {
                     "commandId": {
                       "type": "string"
+                    },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
                     },
                     "matchId": {
                       "type": "string"
@@ -12518,6 +13147,12 @@
                     "commandId": {
                       "type": "string"
                     },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
                     "matchId": {
                       "type": "string"
                     },
@@ -12762,6 +13397,12 @@
                     "commandId": {
                       "type": "string"
                     },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
                     "matchId": {
                       "type": "string"
                     },
@@ -13005,6 +13646,12 @@
                   "properties": {
                     "commandId": {
                       "type": "string"
+                    },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
                     },
                     "matchId": {
                       "type": "string"
@@ -13256,6 +13903,12 @@
                   "properties": {
                     "commandId": {
                       "type": "string"
+                    },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
                     },
                     "matchId": {
                       "type": "string"
@@ -13516,6 +14169,12 @@
                     "commandId": {
                       "type": "string"
                     },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
                     "matchId": {
                       "type": "string"
                     },
@@ -13768,6 +14427,12 @@
                   "properties": {
                     "commandId": {
                       "type": "string"
+                    },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
                     },
                     "matchId": {
                       "type": "string"
@@ -14022,6 +14687,12 @@
                     "commandId": {
                       "type": "string"
                     },
+                    "prize": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
                     "matchId": {
                       "type": "string"
                     },
@@ -14273,6 +14944,76 @@
           "email": {
             "type": "string",
             "format": "email"
+          },
+          "daily": {
+            "type": "object",
+            "properties": {
+              "day": {
+                "type": "string"
+              },
+              "freeSpin": {
+                "type": "boolean"
+              },
+              "wheelPrizes": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "tasks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "goal": {
+                      "type": "integer"
+                    },
+                    "rubies": {
+                      "type": "integer"
+                    },
+                    "progress": {
+                      "type": "integer"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "wheel": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "freeDay": {
+                    "type": "string"
+                  },
+                  "lastPrize": {
+                    "type": "integer"
+                  },
+                  "lastAt": {
+                    "type": "integer"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "tutorialDone": {
             "type": "boolean"
@@ -14865,6 +15606,9 @@
                   },
                   "bucks": {
                     "type": "number"
+                  },
+                  "dailyRubies": {
+                    "type": "integer"
                   }
                 },
                 "required": [],
@@ -15040,6 +15784,76 @@
               "email": {
                 "type": "string",
                 "format": "email"
+              },
+              "daily": {
+                "type": "object",
+                "properties": {
+                  "day": {
+                    "type": "string"
+                  },
+                  "freeSpin": {
+                    "type": "boolean"
+                  },
+                  "wheelPrizes": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "tasks": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "goal": {
+                          "type": "integer"
+                        },
+                        "rubies": {
+                          "type": "integer"
+                        },
+                        "progress": {
+                          "type": "integer"
+                        },
+                        "paid": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "wheel": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "freeDay": {
+                        "type": "string"
+                      },
+                      "lastPrize": {
+                        "type": "integer"
+                      },
+                      "lastAt": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "tutorialDone": {
                 "type": "boolean"
@@ -15634,6 +16448,9 @@
                           },
                           "bucks": {
                             "type": "number"
+                          },
+                          "dailyRubies": {
+                            "type": "integer"
                           }
                         },
                         "required": [],
@@ -15832,6 +16649,76 @@
               "email": {
                 "type": "string",
                 "format": "email"
+              },
+              "daily": {
+                "type": "object",
+                "properties": {
+                  "day": {
+                    "type": "string"
+                  },
+                  "freeSpin": {
+                    "type": "boolean"
+                  },
+                  "wheelPrizes": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "tasks": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "goal": {
+                          "type": "integer"
+                        },
+                        "rubies": {
+                          "type": "integer"
+                        },
+                        "progress": {
+                          "type": "integer"
+                        },
+                        "paid": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "wheel": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "freeDay": {
+                        "type": "string"
+                      },
+                      "lastPrize": {
+                        "type": "integer"
+                      },
+                      "lastAt": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "tutorialDone": {
                 "type": "boolean"
@@ -16431,6 +17318,9 @@
                                   },
                                   "bucks": {
                                     "type": "number"
+                                  },
+                                  "dailyRubies": {
+                                    "type": "integer"
                                   }
                                 },
                                 "required": [],
@@ -16958,6 +17848,9 @@
                               },
                               "bucks": {
                                 "type": "number"
+                              },
+                              "dailyRubies": {
+                                "type": "integer"
                               }
                             },
                             "required": [],
@@ -17158,6 +18051,76 @@
                     "email": {
                       "type": "string",
                       "format": "email"
+                    },
+                    "daily": {
+                      "type": "object",
+                      "properties": {
+                        "day": {
+                          "type": "string"
+                        },
+                        "freeSpin": {
+                          "type": "boolean"
+                        },
+                        "wheelPrizes": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          }
+                        },
+                        "tasks": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "goal": {
+                                "type": "integer"
+                              },
+                              "rubies": {
+                                "type": "integer"
+                              },
+                              "progress": {
+                                "type": "integer"
+                              },
+                              "paid": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "wheel": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "freeDay": {
+                              "type": "string"
+                            },
+                            "lastPrize": {
+                              "type": "integer"
+                            },
+                            "lastAt": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "tutorialDone": {
                       "type": "boolean"
@@ -17757,6 +18720,9 @@
                                         },
                                         "bucks": {
                                           "type": "number"
+                                        },
+                                        "dailyRubies": {
+                                          "type": "integer"
                                         }
                                       },
                                       "required": [],
@@ -18284,6 +19250,9 @@
                                     },
                                     "bucks": {
                                       "type": "number"
+                                    },
+                                    "dailyRubies": {
+                                      "type": "integer"
                                     }
                                   },
                                   "required": [],

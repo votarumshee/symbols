@@ -1,3 +1,5 @@
+import {randomInt} from 'node:crypto';
+import {spinWheel} from '../domain/daily.mjs';
 import {communityCommand} from './community.mjs';
 import {randomUUID} from 'node:crypto';
 import {transaction,one,lockVaults} from '../repositories/db.mjs';
@@ -13,7 +15,7 @@ import {wishCommand} from './wishes.mjs';
 import {sellSymbol} from './direct-sale.mjs';
 const social=['friend-request','friend-answer','friend-remove','friend-message','lobby-invite','invite-answer','react'];
 const cosmetics=['upgrade','frame','buy-case','open-case','skin','buy-skin','nickname','avatar','buy-avatar'];
-export const commandKinds=[...cosmetics,...social,'promo','sell-symbol','wish','wish-like','start','action','leave','sell','buy','cancel','recovery-code','logout','delete-account','report','block','unblock'];
+export const commandKinds=[...cosmetics,...social,'wheel','promo','sell-symbol','wish','wish-like','start','action','leave','sell','buy','cancel','recovery-code','logout','delete-account','report','block','unblock'];
 function canonical(v){if(Array.isArray(v))return v.map(canonical);if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]));return v;}
 export async function command(pool,user,kind,b,key,now=Date.now()){
  requireValue(commandKinds.includes(kind),'Неизвестная команда',404);requireValue(typeof key==='string'&&/^[a-zA-Z0-9_-]{8,80}$/.test(key),'Нужен Idempotency-Key');
@@ -27,6 +29,7 @@ export async function command(pool,user,kind,b,key,now=Date.now()){
   if(previous){if(previous.request_hash!==digest)throw new ApiError(409,'IDEMPOTENCY_CONFLICT','Ключ уже использован с другими параметрами');return previous.result;}
   const id=user.profile_id;let result;
   if(social.includes(kind))result=await communityCommand(c,id,kind,b,key,now);
+  else if(kind==='wheel'){const [v]=await lockVaults(c,[id]);result=spinWheel(v.d,b.free,now,randomInt(6));await saveVaults(c,[v],null,key,now);}
   else if(kind==='start')result=await start(c,id,b,key,now);
   else if(['action','leave'].includes(kind))result=await move(c,id,kind,b,key,now);
   else if(['sell','buy','cancel'].includes(kind))result=await marketCommand(c,id,kind,b,key,now);

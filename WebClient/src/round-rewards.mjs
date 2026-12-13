@@ -19,7 +19,7 @@ export function roundRewards({current,storage}){
    if(!valid())return;
    if(document.querySelector('dialog[open]')){timer=setTimeout(show,200);return;}
    const d=document.createElement('dialog');d.id='round-reward-dialog';d.setAttribute('aria-labelledby','reward-title');
-   d.innerHTML=`<h2 id="reward-title">${result.won?'Победа!':'Раунд завершён'}</h2><p>Награда за раунд</p><div class="reward-rubies">${rubyIcon}<strong>+${Number(result.bucks??0)}</strong><span>рубинов</span></div><p class="reward-xp">+${Number(result.xp??0)} опыта</p><button class="primary" id="reward-continue">Продолжить</button>`;
+   d.innerHTML=`<h2 id="reward-title">${result.won?'Победа!':'Раунд завершён'}</h2><p>Награда за раунд</p><div class="reward-rubies">${rubyIcon}<strong>+${Number(result.bucks??0)}</strong><span>рубинов</span></div>${result.dailyRubies?`<p>За задания: +${Number(result.dailyRubies)} рубинов</p>`:''}<p class="reward-xp">+${Number(result.xp??0)} опыта</p><button class="primary" id="reward-continue">Продолжить</button>`;
    d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
   };
   timer=setTimeout(show,result.won&&!reduced?850:0);
